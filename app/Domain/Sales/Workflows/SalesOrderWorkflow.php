@@ -27,7 +27,9 @@ final class SalesOrderWorkflow extends Workflow
             // system: derived readiness reached
             new TransitionRule(S::InProduction, S::ReadyForDelivery, [], false, [self::FACT_DELIVERY_READY]),
             new TransitionRule(S::ReadyForDelivery, S::Delivered, [Permission::ORDER_DELIVER], false, [self::FACT_DELIVERY_READY]),
-            new TransitionRule(S::Confirmed, S::Cancelled, [Permission::ORDER_CANCEL]),
+            // The after-start permission is a superset: when production already started
+            // but this status lags behind, the dedicated permission can still cancel.
+            new TransitionRule(S::Confirmed, S::Cancelled, [Permission::ORDER_CANCEL, Permission::ORDER_CANCEL_AFTER_START]),
             new TransitionRule(S::InProduction, S::Cancelled, [Permission::ORDER_CANCEL_AFTER_START], true),
             new TransitionRule(S::ReadyForDelivery, S::Cancelled, [Permission::ORDER_CANCEL_AFTER_START], true),
         ];

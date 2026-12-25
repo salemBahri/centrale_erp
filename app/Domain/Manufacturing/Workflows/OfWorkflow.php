@@ -27,7 +27,9 @@ final class OfWorkflow extends Workflow
 
     public static function rules(): array
     {
-        $cancelBefore = [Permission::ORDER_CANCEL, Permission::OF_CANCEL];
+        // The after-start permission is a superset: when an order is cancelled after
+        // production started, its not-yet-started OFs are cancelled with it.
+        $cancelBefore = [Permission::ORDER_CANCEL, Permission::OF_CANCEL, Permission::ORDER_CANCEL_AFTER_START];
         $cancelAfter = [Permission::ORDER_CANCEL_AFTER_START];
         $block = [Permission::NC_OPEN, Permission::WORKORDER_OPERATE];
 

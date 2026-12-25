@@ -17,6 +17,9 @@ final class Permission
     public const ORDER_CANCEL_AFTER_START = 'order.cancel_after_start';
     public const ORDER_DELIVER = 'order.deliver';
 
+    public const ADVANCE_PLANNING_OVERRIDE = 'advance_planning.override';
+    public const BOM_APPROVE = 'bom.approve';
+
     public const OF_PLAN = 'of.plan';
     public const OF_CLOSE = 'of.close';
     public const OF_CANCEL = 'of.cancel';
