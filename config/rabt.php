@@ -24,7 +24,7 @@ return [
     */
     'audit' => [
         'hidden' => ['password'],
-        'ignored' => ['created_at', 'updated_at', 'remember_token'],
+        'ignored' => ['created_at', 'updated_at', 'remember_token', 'locale'],
     ],
 
     /*

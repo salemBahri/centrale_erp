@@ -1,6 +1,8 @@
 import '../css/app.css';
 import './bootstrap';
 
+import { I18nProvider } from '@/i18n/I18nProvider';
+import { loadDictionary } from '@/i18n/dictionaries';
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
@@ -15,9 +17,19 @@ createInertiaApp({
             import.meta.glob('./Pages/**/*.jsx'),
         ),
     setup({ el, App, props }) {
-        const root = createRoot(el);
+        const { locale, direction } = props.initialPage.props;
 
-        root.render(<App {...props} />);
+        loadDictionary(locale).then((dictionary) => {
+            createRoot(el).render(
+                <I18nProvider
+                    initialLocale={locale}
+                    initialDirection={direction}
+                    initialDictionary={dictionary}
+                >
+                    <App {...props} />
+                </I18nProvider>,
+            );
+        });
     },
     progress: {
         color: '#4B5563',

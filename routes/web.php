@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\Core\LocaleController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::redirect('/', '/dashboard');
+
+Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
