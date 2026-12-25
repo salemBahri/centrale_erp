@@ -6,5 +6,14 @@
     "Email": "البريد الإلكتروني",
     "Password": "كلمة المرور",
     "Remember me": "تذكّرني",
-    "Language": "اللغة"
+    "Language": "اللغة",
+    "Open menu": "فتح القائمة",
+    "Close menu": "إغلاق القائمة",
+    "Main navigation": "التنقل الرئيسي",
+    "Confirm": "تأكيد",
+    "Cancel": "إلغاء",
+    "Dismiss": "إغلاق",
+    "No data to display": "لا توجد بيانات للعرض",
+    "Welcome, :name": "مرحباً، :name",
+    "Your work areas will appear here once they are available.": "ستظهر هنا مجالات عملك عندما تصبح متاحة."
 }

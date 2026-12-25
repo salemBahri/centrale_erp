@@ -1,4 +1,5 @@
 import '../css/app.css';
+import './fonts';
 import './bootstrap';
 
 import { I18nProvider } from '@/i18n/I18nProvider';
