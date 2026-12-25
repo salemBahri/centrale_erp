@@ -57,10 +57,12 @@ describe('I18nProvider', () => {
 
         navigateTo('ar', 'rtl');
 
-        await waitFor(() => expect(screen.getByText('لوحة التحكم')).toBeInTheDocument());
+            await waitFor(() => {
+            expect(screen.getByText('لوحة التحكم')).toBeInTheDocument();
+            expect(document.documentElement.dir).toBe('rtl');
+            expect(document.documentElement.lang).toBe('ar');
+        });
         expect(screen.getByTestId('locale')).toHaveTextContent('ar');
-        expect(document.documentElement.dir).toBe('rtl');
-        expect(document.documentElement.lang).toBe('ar');
     });
 
     it('ignores a visit that keeps the same language', async () => {
