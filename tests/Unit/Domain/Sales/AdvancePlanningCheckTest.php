@@ -25,7 +25,7 @@ final class AdvancePlanningCheckTest extends TestCase
 {
     use WorkflowTestHelpers;
 
-    private function status(string $requested, string $received): AdvanceStatus
+    private function advance(string $requested, string $received): AdvanceStatus
     {
         return new AdvanceStatus(Money::of($requested, Currency::TND), Money::of($received, Currency::TND));
     }
@@ -37,7 +37,7 @@ final class AdvancePlanningCheckTest extends TestCase
 
     public function test_off_never_checks(): void
     {
-        $d = AdvancePlanningCheck::evaluate(Policy::Off, $this->status('300', '0'));
+        $d = AdvancePlanningCheck::evaluate(Policy::Off, $this->advance('300', '0'));
 
         $this->assertSame(Outcome::Allowed, $d->outcome);
         $this->assertTrue($d->allowsPlanning());
@@ -46,7 +46,7 @@ final class AdvancePlanningCheckTest extends TestCase
 
     public function test_warn_allows_planning_with_a_warning(): void
     {
-        $d = AdvancePlanningCheck::evaluate(Policy::Warn, $this->status('300', '100'));
+        $d = AdvancePlanningCheck::evaluate(Policy::Warn, $this->advance('300', '100'));
 
         $this->assertSame(Outcome::AllowedWithWarning, $d->outcome);
         $this->assertTrue($d->allowsPlanning());
@@ -57,7 +57,7 @@ final class AdvancePlanningCheckTest extends TestCase
     public function test_block_refuses_when_the_advance_is_missing_or_partial(): void
     {
         foreach (['0', '299.999'] as $received) {
-            $d = AdvancePlanningCheck::evaluate(Policy::Block, $this->status('300', $received));
+            $d = AdvancePlanningCheck::evaluate(Policy::Block, $this->advance('300', $received));
 
             $this->assertSame(Outcome::Blocked, $d->outcome);
             $this->assertFalse($d->allowsPlanning());
@@ -66,7 +66,7 @@ final class AdvancePlanningCheckTest extends TestCase
 
     public function test_block_allows_when_the_full_advance_was_received(): void
     {
-        $d = AdvancePlanningCheck::evaluate(Policy::Block, $this->status('300', '300'));
+        $d = AdvancePlanningCheck::evaluate(Policy::Block, $this->advance('300', '300'));
 
         $this->assertSame(Outcome::Allowed, $d->outcome);
         $this->assertFalse($d->hasWarning());
@@ -74,14 +74,14 @@ final class AdvancePlanningCheckTest extends TestCase
 
     public function test_block_does_not_apply_when_no_advance_is_required(): void
     {
-        $d = AdvancePlanningCheck::evaluate(Policy::Block, $this->status('0', '0'));
+        $d = AdvancePlanningCheck::evaluate(Policy::Block, $this->advance('0', '0'));
 
         $this->assertSame(Outcome::Allowed, $d->outcome);
     }
 
     public function test_authorized_override_with_a_reason_unblocks_and_is_recorded(): void
     {
-        $d = AdvancePlanningCheck::evaluate(Policy::Block, $this->status('300', '0'), $this->override('  trusted partner '));
+        $d = AdvancePlanningCheck::evaluate(Policy::Block, $this->advance('300', '0'), $this->override('  trusted partner '));
 
         $this->assertSame(Outcome::AllowedByOverride, $d->outcome);
         $this->assertTrue($d->allowsPlanning());
@@ -93,7 +93,7 @@ final class AdvancePlanningCheckTest extends TestCase
     {
         $this->assertDomainError(
             PermissionDenied::CODE,
-            fn () => AdvancePlanningCheck::evaluate(Policy::Block, $this->status('300', '0'), $this->override('reason', [Permission::OF_PLAN])),
+            fn () => AdvancePlanningCheck::evaluate(Policy::Block, $this->advance('300', '0'), $this->override('reason', [Permission::OF_PLAN])),
         );
     }
 
@@ -102,7 +102,7 @@ final class AdvancePlanningCheckTest extends TestCase
         foreach (['', '   '] as $blank) {
             $this->assertDomainError(
                 ReasonRequired::CODE,
-                fn () => AdvancePlanningCheck::evaluate(Policy::Block, $this->status('300', '0'), $this->override($blank)),
+                fn () => AdvancePlanningCheck::evaluate(Policy::Block, $this->advance('300', '0'), $this->override($blank)),
             );
         }
     }
@@ -111,9 +111,9 @@ final class AdvancePlanningCheckTest extends TestCase
     {
         $bad = $this->override('', []);
 
-        $this->assertSame(Outcome::Allowed, AdvancePlanningCheck::evaluate(Policy::Off, $this->status('300', '0'), $bad)->outcome);
-        $this->assertSame(Outcome::AllowedWithWarning, AdvancePlanningCheck::evaluate(Policy::Warn, $this->status('300', '0'), $bad)->outcome);
-        $this->assertSame(Outcome::Allowed, AdvancePlanningCheck::evaluate(Policy::Block, $this->status('300', '300'), $bad)->outcome);
+        $this->assertSame(Outcome::Allowed, AdvancePlanningCheck::evaluate(Policy::Off, $this->advance('300', '0'), $bad)->outcome);
+        $this->assertSame(Outcome::AllowedWithWarning, AdvancePlanningCheck::evaluate(Policy::Warn, $this->advance('300', '0'), $bad)->outcome);
+        $this->assertSame(Outcome::Allowed, AdvancePlanningCheck::evaluate(Policy::Block, $this->advance('300', '300'), $bad)->outcome);
     }
 
     public function test_policy_is_read_from_the_setting_value(): void
@@ -134,14 +134,14 @@ final class AdvancePlanningCheckTest extends TestCase
             OfWorkflow::FACT_FABRIC_CONFIRMED => true,
         ];
 
-        $blocked = AdvancePlanningCheck::evaluate(Policy::Block, $this->status('300', '0'));
+        $blocked = AdvancePlanningCheck::evaluate(Policy::Block, $this->advance('300', '0'));
         $this->assertDomainError(GuardFailed::CODE, fn () => $workflow->apply(
             OfStatus::Confirmed,
             OfStatus::Planned,
             $this->ctx([Permission::OF_PLAN], null, $facts + [OfWorkflow::FACT_ADVANCE_CHECK_PASSED => $blocked->allowsPlanning()]),
         ));
 
-        $warned = AdvancePlanningCheck::evaluate(Policy::Warn, $this->status('300', '0'));
+        $warned = AdvancePlanningCheck::evaluate(Policy::Warn, $this->advance('300', '0'));
         $entry = $workflow->apply(
             OfStatus::Confirmed,
             OfStatus::Planned,
