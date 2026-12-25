@@ -7,6 +7,12 @@ return [
     | timezone. The conversion happens at display time.
     */
     'display_timezone' => env('RABT_DISPLAY_TIMEZONE', 'Africa/Tunis'),
+    
+    /*
+    | Friendly error pages (403, 404, 500, 503). Off in local and testing so
+    | developers keep the framework's detailed error output.
+    */
+    'error_pages' => env('RABT_ERROR_PAGES', ! in_array(env('APP_ENV', 'production'), ['local', 'testing'], true)),
 
     /*
     | First administrator, read by AdminUserSeeder. The password comes from

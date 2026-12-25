@@ -18,7 +18,11 @@ createInertiaApp({
             import.meta.glob('./Pages/**/*.jsx'),
         ),
     setup({ el, App, props }) {
-        const { locale, direction } = props.initialPage.props;
+        // On a 404 no middleware ran: fall back to what the server wrote in <html>.
+        const {
+            locale = document.documentElement.lang,
+            direction = document.documentElement.dir || 'ltr',
+        } = props.initialPage.props;
 
         loadDictionary(locale).then((dictionary) => {
             createRoot(el).render(
