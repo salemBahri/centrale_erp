@@ -20,6 +20,7 @@ final class Permission
     public const ADVANCE_PLANNING_OVERRIDE = 'advance_planning.override';
     public const BOM_APPROVE = 'bom.approve';
 
+    public const SETTINGS_MANAGE = 'settings.manage';
     public const COSTS_VIEW = 'costs.view';
     public const STOCK_CORRECT = 'stock.correct';
     public const OVERRIDES_CONSUMPTION = 'overrides.consumption';
