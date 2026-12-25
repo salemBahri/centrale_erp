@@ -19,6 +19,15 @@ return [
     ],
 
     /*
+    | Audit trail. "hidden" attributes are recorded as changed but never with
+    | their value; "ignored" attributes are never recorded.
+    */
+    'audit' => [
+        'hidden' => ['password'],
+        'ignored' => ['created_at', 'updated_at', 'remember_token'],
+    ],
+
+    /*
     | Interface languages. Direction drives RTL/LTR in the layout.
     */
     'locales' => [
