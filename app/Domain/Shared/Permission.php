@@ -20,6 +20,9 @@ final class Permission
     public const ADVANCE_PLANNING_OVERRIDE = 'advance_planning.override';
     public const BOM_APPROVE = 'bom.approve';
 
+    public const STOCK_CORRECT = 'stock.correct';
+    public const OVERRIDES_CONSUMPTION = 'overrides.consumption';
+
     public const OF_PLAN = 'of.plan';
     public const OF_CLOSE = 'of.close';
     public const OF_CANCEL = 'of.cancel';
