@@ -13,7 +13,8 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                // Figtree has no Arabic glyphs: the browser falls back to Noto Sans Arabic.
+                sans: ['Figtree', 'Noto Sans Arabic', ...defaultTheme.fontFamily.sans],
             },
         },
     },
