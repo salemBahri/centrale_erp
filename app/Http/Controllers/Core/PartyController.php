@@ -22,6 +22,7 @@ use App\Models\Core\Customer;
 use App\Models\Core\CustomerAddress;
 use App\Models\Core\Party;
 use App\Models\Core\Supplier;
+use App\Models\Core\SupplierRating;
 use App\Support\Http\DomainErrorMessage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -128,6 +129,7 @@ class PartyController extends Controller
         $customer = $found instanceof Customer ? $found : null;
 
         return Inertia::render('Partners/Edit', [
+            ...$this->ratingProps($found),
             'type' => $type->value,
             'kinds' => $this->kinds($type),
             'party' => [
@@ -144,6 +146,7 @@ class PartyController extends Controller
                 'tax_id' => $found->tax_id,
                 'notes' => $found->notes,
                 'is_active' => $found->is_active,
+                'payment_terms' => $found instanceof Supplier ? $found->payment_terms : null,
                 'sales_channel' => $customer?->sales_channel?->value,
                 'advance_type' => $customer?->advance_type?->value,
                 'advance_value' => $customer?->advance_value === null ? null : $this->plain((string) $customer->advance_value),
@@ -226,6 +229,25 @@ class PartyController extends Controller
         return back()->with('success', __('Contact saved.'));
     }
 
+    /** The current rating and the latest ratings of a supplier; customers are not rated. @return array<string, mixed> */
+    private function ratingProps(Party $party): array
+    {
+        if (!$party instanceof Supplier) {
+            return ['rating' => null, 'ratings' => []];
+        }
+
+        $rows = $party->ratings()->with('rater:id,name')->orderByDesc('id')->limit(20)->get()
+            ->map(fn (SupplierRating $rating): array => [
+                'id' => $rating->id,
+                'stars' => $rating->stars,
+                'note' => $rating->note,
+                'rated_by_name' => $rating->rater?->name,
+                'rated_at' => $rating->created_at?->format('Y-m-d H:i'),
+            ])->all();
+
+        return ['rating' => $rows[0] ?? null, 'ratings' => $rows];
+    }
+
     /** @return class-string<Party> */
     private function model(PartyType $type): string
     {
@@ -268,6 +290,7 @@ class PartyController extends Controller
             taxId: $data['tax_id'] ?? null,
             notes: $data['notes'] ?? null,
             isActive: $isActive,
+            paymentTerms: $type === PartyType::Supplier ? ($data['payment_terms'] ?? null) : null,
             customerTerms: $type === PartyType::Customer
                 ? CustomerTerms::fromInput($data['sales_channel'] ?? null, $data['advance_type'] ?? null, $data['advance_value'] ?? null)
                 : null,

@@ -287,5 +287,18 @@
     "Enter a percentage between 0 and 100.": "Saisissez un pourcentage entre 0 et 100.",
     "Enter an amount greater than zero.": "Saisissez un montant supérieur à zéro.",
     "Choose billing or delivery.": "Choisissez facturation ou livraison.",
-    "Enter the address (up to 150 characters).": "Saisissez l'adresse (150 caractères au maximum)."
+    "Enter the address (up to 150 characters).": "Saisissez l'adresse (150 caractères au maximum).",
+    "Payment terms": "Conditions de paiement",
+    "For example: 30 days end of month.": "Exemple : 30 jours fin de mois.",
+    "Rating": "Évaluation",
+    "New rating": "Nouvelle évaluation",
+    "Rating note": "Note de l'évaluation",
+    "Save rating": "Enregistrer l'évaluation",
+    "Not rated yet.": "Pas encore évalué.",
+    "Rating history": "Historique des évaluations",
+    "Rating saved.": "Évaluation enregistrée.",
+    "Choose a rating from 1 to 5.": "Choisissez une évaluation de 1 à 5.",
+    "Purchase history": "Historique des achats",
+    "Payables": "Dettes fournisseurs",
+    "Coming with the purchasing module.": "Disponible avec le module des achats."
 }

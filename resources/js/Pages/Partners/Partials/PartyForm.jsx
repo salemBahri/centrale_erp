@@ -46,6 +46,7 @@ export default function PartyForm({ type, mode, party = null, kinds = [] }) {
         advance_type: party?.advance_type ?? 'none',
         advance_value: party?.advance_value ?? '',
         confirm_duplicate: false,
+        payment_terms: party?.payment_terms ?? '',
     });
 
     const [confirming, setConfirming] = useState(false);
@@ -220,6 +221,17 @@ export default function PartyForm({ type, mode, party = null, kinds = [] }) {
                         </FormField>
                     )}
                 </section>
+            )}
+
+            {type === 'supplier' && (
+                <FormField id="payment_terms" label={t('Payment terms')} error={errors.payment_terms} hint={t('For example: 30 days end of month.')}>
+                    <TextInput
+                        id="payment_terms"
+                        className="block w-full"
+                        value={data.payment_terms ?? ''}
+                        onChange={(event) => setData('payment_terms', event.target.value)}
+                    />
+                </FormField>
             )}
 
             <FormField id="notes" label={t('Notes')} error={errors.notes}>

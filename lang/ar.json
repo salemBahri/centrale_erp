@@ -287,5 +287,18 @@
     "Enter a percentage between 0 and 100.": "أدخل نسبة بين 0 و100.",
     "Enter an amount greater than zero.": "أدخل مبلغاً أكبر من الصفر.",
     "Choose billing or delivery.": "اختر فوترة أو تسليم.",
-    "Enter the address (up to 150 characters).": "أدخل العنوان (حتى 150 حرفاً)."
+    "Enter the address (up to 150 characters).": "أدخل العنوان (حتى 150 حرفاً).",
+    "Payment terms": "شروط الدفع",
+    "For example: 30 days end of month.": "مثال: 30 يوماً من نهاية الشهر.",
+    "Rating": "التقييم",
+    "New rating": "تقييم جديد",
+    "Rating note": "ملاحظة التقييم",
+    "Save rating": "احفظ التقييم",
+    "Not rated yet.": "لم يُقيَّم بعد.",
+    "Rating history": "سجل التقييمات",
+    "Rating saved.": "تم حفظ التقييم.",
+    "Choose a rating from 1 to 5.": "اختر تقييماً من 1 إلى 5.",
+    "Purchase history": "سجل المشتريات",
+    "Payables": "الديون المستحقة",
+    "Coming with the purchasing module.": "يأتي مع وحدة المشتريات."
 }

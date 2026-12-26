@@ -26,7 +26,17 @@ trait PartyFields
             'country' => ['nullable', 'string', 'regex:/^[A-Za-z]{2}$/'],
             'tax_id' => ['nullable', 'string', 'regex:/^[A-Za-z0-9\/. -]{3,40}$/'],
             'notes' => ['nullable', 'string', 'max:2000'],
-        ], $this->customerRules());
+        ], $this->customerRules(), $this->supplierRules());
+    }
+
+    /** What only suppliers have: the payment terms. @return array<string, mixed> */
+    protected function supplierRules(): array
+    {
+        if ($this->partyType() !== PartyType::Supplier) {
+            return [];
+        }
+
+        return ['payment_terms' => ['nullable', 'string', 'max:150']];
     }
 
     /** What only customers have: how they came, the default advance, and the answer to a duplicate warning. @return array<string, mixed> */
@@ -64,6 +74,7 @@ trait PartyFields
             'sales_channel.enum' => __('Choose a sales channel.'),
             'advance_type.enum' => __('Choose the advance terms.'),
             'advance_value.regex' => __('Enter a positive number with up to 3 decimals.'),
+            'payment_terms.max' => __('This text is too long.'),
         ];
     }
 

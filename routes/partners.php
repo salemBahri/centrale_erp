@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Core\CustomerAddressController;
 use App\Http\Controllers\Core\PartyController;
+use App\Http\Controllers\Core\SupplierRatingController;
 use Illuminate\Support\Facades\Route;
 
 // Customers and suppliers are two lists with the same screens: one controller, told which list by the route.
@@ -19,4 +20,7 @@ Route::middleware('auth')->group(function () {
     // Only customers have several addresses (billing and delivery).
     Route::post('customers/{party}/addresses', [CustomerAddressController::class, 'store'])->whereNumber('party')->name('customers.addresses.store');
     Route::put('customers/{party}/addresses/{address}', [CustomerAddressController::class, 'update'])->whereNumber(['party', 'address'])->name('customers.addresses.update');
+
+    // Only suppliers are rated.
+    Route::post('suppliers/{party}/ratings', [SupplierRatingController::class, 'store'])->whereNumber('party')->name('suppliers.ratings.store');
 });

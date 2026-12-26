@@ -48,7 +48,7 @@ final class CreateParty
                 'tax_id' => $profile->taxId,
                 'notes' => $profile->notes,
                 'is_active' => $details->isActive,
-            ])->fill($details->customerAttributes($type))->save();
+            ])->fill($details->customerAttributes($type))->fill($details->supplierAttributes($type))->save();
 
             return $party;
         });

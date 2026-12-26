@@ -22,7 +22,16 @@ final readonly class PartyDetails
         public ?string $notes = null,
         public bool $isActive = true,
         public ?CustomerTerms $customerTerms = null,
+        public ?string $paymentTerms = null,
     ) {}
+
+    /** The columns only a supplier has. @return array<string, mixed> */
+    public function supplierAttributes(PartyType $type): array
+    {
+        return $type === PartyType::Supplier
+            ? ['payment_terms' => \App\Domain\Core\Parties\PartyFields::text('payment_terms', $this->paymentTerms, 150)]
+            : [];
+    }
 
     /** The columns only a customer has (empty for a supplier, or when no terms were given). @return array<string, mixed> */
     public function customerAttributes(PartyType $type): array
