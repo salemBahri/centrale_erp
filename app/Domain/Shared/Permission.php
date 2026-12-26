@@ -21,6 +21,7 @@ final class Permission
     public const BOM_APPROVE = 'bom.approve';
 
     public const SETTINGS_MANAGE = 'settings.manage';
+    public const USERS_MANAGE = 'users.manage';
     public const UNITS_VIEW = 'units.view';
     public const UNITS_MANAGE = 'units.manage';
     public const ITEMS_VIEW = 'items.view';

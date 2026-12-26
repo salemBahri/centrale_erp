@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Support\Access\RoleMatrix;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
@@ -12,8 +13,9 @@ class AdminUserSeeder extends Seeder
     private const MIN_PASSWORD_LENGTH = 12;
 
     /**
-     * Creates the first administrator from ADMIN_* settings. Safe to run
-     * again: an existing account is left untouched, its password included.
+     * Creates the first administrator from ADMIN_* settings and gives it the
+     * administration role. Safe to run again: an existing account keeps its
+     * password and its name; it only gets the role if it does not hold it.
      */
     public function run(): void
     {
@@ -29,15 +31,17 @@ class AdminUserSeeder extends Seeder
             throw new RuntimeException('ADMIN_PASSWORD must be at least '.self::MIN_PASSWORD_LENGTH.' characters long.');
         }
 
+        $this->call(RolesAndPermissionsSeeder::class);
+
         $user = User::firstOrNew(['email' => $email]);
 
-        if ($user->exists) {
-            return;
+        if (! $user->exists) {
+            $user->name = filled($name) ? $name : 'Administrator';
+            $user->password = Hash::make($password);
+            $user->email_verified_at = now();
+            $user->save();
         }
 
-        $user->name = filled($name) ? $name : 'Administrator';
-        $user->password = Hash::make($password);
-        $user->email_verified_at = now();
-        $user->save();
+        $user->assignRole(RoleMatrix::ADMINISTRATION);
     }
 }
