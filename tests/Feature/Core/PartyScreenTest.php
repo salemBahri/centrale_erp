@@ -76,7 +76,7 @@ class PartyScreenTest extends TestCase
 
         $this->actingAs($this->admin)->get(route("{$prefix}.index"))->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Partners/Index')->where('type', $type)->where('can.manage', true)->where('kinds', ['company', 'individual']));
+                ->component('Partners/Index')->where('type', $type)->where('can.manage', true)->where('kinds', $type === 'customer' ? ['company', 'individual', 'architect', 'shop'] : ['company', 'individual']));
     }
 
     #[DataProvider('lists')]

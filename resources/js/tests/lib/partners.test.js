@@ -19,7 +19,7 @@ describe('the two lists', () => {
     it('have their own route prefix and the same set of texts', () => {
         expect(routePrefix).toEqual({ customer: 'customers', supplier: 'suppliers' });
         expect(Object.keys(partyTexts.customer)).toEqual(Object.keys(partyTexts.supplier));
-        expect(Object.keys(kindLabels)).toEqual(['company', 'individual']);
+        expect(Object.keys(kindLabels)).toEqual(['company', 'individual', 'architect', 'shop']);
     });
 });
 

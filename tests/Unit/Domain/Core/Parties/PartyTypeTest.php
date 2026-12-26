@@ -38,6 +38,6 @@ final class PartyTypeTest extends TestCase
 
     public function test_a_party_is_a_company_or_a_person(): void
     {
-        $this->assertSame(['company', 'individual'], array_map(fn (PartyKind $k) => $k->value, PartyKind::cases()));
+        $this->assertSame(['company', 'individual', 'architect', 'shop'], array_map(fn (PartyKind $k) => $k->value, PartyKind::cases()));
     }
 }

@@ -31,7 +31,7 @@ final class UpdateParty
                 'tax_id' => $profile->taxId,
                 'notes' => $profile->notes,
                 'is_active' => $details->isActive,
-            ])->save();
+            ])->fill($details->customerAttributes($locked->partyType()))->save();
 
             return $locked;
         });

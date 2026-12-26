@@ -4,6 +4,7 @@ namespace App\Http\Requests\Core;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Validator;
 
 /** The code is not accepted here: it never changes. */
 class UpdatePartyRequest extends FormRequest
@@ -25,5 +26,11 @@ class UpdatePartyRequest extends FormRequest
     public function messages(): array
     {
         return $this->profileMessages();
+    }
+
+    /** @return list<callable> */
+    public function after(): array
+    {
+        return [fn (Validator $validator) => $this->checkAdvance($validator)];
     }
 }

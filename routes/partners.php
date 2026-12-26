@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Core\CustomerAddressController;
 use App\Http\Controllers\Core\PartyController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,4 +15,8 @@ Route::middleware('auth')->group(function () {
         Route::post("{$segment}/{party}/contacts", [PartyController::class, 'storeContact'])->defaults('type', $type)->whereNumber('party')->name("{$segment}.contacts.store");
         Route::put("{$segment}/{party}/contacts/{contact}", [PartyController::class, 'updateContact'])->defaults('type', $type)->whereNumber(['party', 'contact'])->name("{$segment}.contacts.update");
     }
+
+    // Only customers have several addresses (billing and delivery).
+    Route::post('customers/{party}/addresses', [CustomerAddressController::class, 'store'])->whereNumber('party')->name('customers.addresses.store');
+    Route::put('customers/{party}/addresses/{address}', [CustomerAddressController::class, 'update'])->whereNumber(['party', 'address'])->name('customers.addresses.update');
 });

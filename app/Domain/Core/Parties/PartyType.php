@@ -29,6 +29,15 @@ enum PartyType: string
         };
     }
 
+    /** @return list<PartyKind> the kinds that can be chosen in this list */
+    public function kinds(): array
+    {
+        return match ($this) {
+            self::Customer => [PartyKind::Company, PartyKind::Individual, PartyKind::Architect, PartyKind::Shop],
+            self::Supplier => [PartyKind::Company, PartyKind::Individual],
+        };
+    }
+
     public function viewPermission(): string
     {
         return match ($this) {

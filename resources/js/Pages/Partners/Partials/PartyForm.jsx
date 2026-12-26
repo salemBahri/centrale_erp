@@ -5,8 +5,10 @@ import SelectInput from '@/Components/SelectInput';
 import TextArea from '@/Components/TextArea';
 import TextInput from '@/Components/TextInput';
 import { useTranslation } from '@/i18n/I18nProvider';
+import { advanceLabels, salesChannelLabels } from '@/lib/customers';
 import { kindLabels, routePrefix } from '@/lib/partners';
 import { Link, useForm } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
 const textFields = [
     ['phone', 'Phone', { dir: 'ltr', inputMode: 'tel' }],
@@ -17,13 +19,15 @@ const textFields = [
 ];
 
 /**
- * The form of a customer or a supplier (the same fields for both). Creating
- * gives no code: it is made when the record is saved. Editing shows the code,
- * which never changes, and the active flag.
+ * The form of a customer or a supplier (the same fields for both, and a few more for a customer).
+ * Creating gives no code: it is made when the record is saved. Editing shows the code,
+ * which never changes, and the active flag. A customer whose phone or tax ID another
+ * customer already has is warned, and can save anyway.
  */
 export default function PartyForm({ type, mode, party = null, kinds = [] }) {
     const { t } = useTranslation();
     const editing = mode === 'edit';
+    const isCustomer = type === 'customer';
     const prefix = routePrefix[type];
 
     const { data, setData, post, put, processing, errors } = useForm({
@@ -38,17 +42,35 @@ export default function PartyForm({ type, mode, party = null, kinds = [] }) {
         tax_id: party?.tax_id ?? '',
         notes: party?.notes ?? '',
         is_active: party?.is_active ?? true,
+        sales_channel: party?.sales_channel ?? '',
+        advance_type: party?.advance_type ?? 'none',
+        advance_value: party?.advance_value ?? '',
+        confirm_duplicate: false,
     });
 
-    const submit = (event) => {
-        event.preventDefault();
+    const [confirming, setConfirming] = useState(false);
 
+    const send = () => {
         if (editing) {
             put(route(`${prefix}.update`, party.id));
         } else {
             post(route(`${prefix}.store`));
         }
     };
+
+    const submit = (event) => {
+        event.preventDefault();
+        send();
+    };
+
+    // "Save anyway": the answer is set first, and the form is sent once the new value is in place.
+    useEffect(() => {
+        if (confirming && data.confirm_duplicate) {
+            setConfirming(false);
+            send();
+            setData('confirm_duplicate', false);
+        }
+    }, [confirming, data.confirm_duplicate]);
 
     const text = (name, label, extra = {}) => (
         <FormField key={name} id={name} label={t(label)} error={errors[name]}>
@@ -67,6 +89,22 @@ export default function PartyForm({ type, mode, party = null, kinds = [] }) {
             {errors.form && (
                 <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">
                     {errors.form}
+                </div>
+            )}
+
+            {errors.duplicate && (
+                <div role="alert" className="space-y-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                    <p>{errors.duplicate}</p>
+                    <button
+                        type="button"
+                        className="rounded-md border border-amber-400 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-widest text-amber-900 hover:bg-amber-100"
+                        onClick={() => {
+                            setData('confirm_duplicate', true);
+                            setConfirming(true);
+                        }}
+                    >
+                        {t('Save anyway')}
+                    </button>
                 </div>
             )}
 
@@ -130,6 +168,59 @@ export default function PartyForm({ type, mode, party = null, kinds = [] }) {
                     />
                 </FormField>
             </section>
+
+            {isCustomer && (
+                <section className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                    <FormField id="sales_channel" label={t('Sales channel')} error={errors.sales_channel}>
+                        <SelectInput
+                            id="sales_channel"
+                            className="block w-full"
+                            value={data.sales_channel ?? ''}
+                            onChange={(event) => setData('sales_channel', event.target.value)}
+                        >
+                            <option value="">{t('Not specified')}</option>
+                            {Object.entries(salesChannelLabels).map(([value, label]) => (
+                                <option key={value} value={value}>
+                                    {t(label)}
+                                </option>
+                            ))}
+                        </SelectInput>
+                    </FormField>
+
+                    <FormField
+                        id="advance_type"
+                        label={t('Advance terms')}
+                        error={errors.advance_type}
+                        hint={t('The default advance copied to a new quote; changing it later does not alter quotes already made.')}
+                    >
+                        <SelectInput
+                            id="advance_type"
+                            className="block w-full"
+                            value={data.advance_type ?? 'none'}
+                            onChange={(event) => setData('advance_type', event.target.value)}
+                        >
+                            {Object.entries(advanceLabels).map(([value, label]) => (
+                                <option key={value} value={value}>
+                                    {t(label)}
+                                </option>
+                            ))}
+                        </SelectInput>
+                    </FormField>
+
+                    {data.advance_type && data.advance_type !== 'none' && (
+                        <FormField id="advance_value" label={t('Advance value')} error={errors.advance_value}>
+                            <TextInput
+                                id="advance_value"
+                                inputMode="decimal"
+                                className="block w-full"
+                                dir="ltr"
+                                value={data.advance_value ?? ''}
+                                onChange={(event) => setData('advance_value', event.target.value)}
+                            />
+                        </FormField>
+                    )}
+                </section>
+            )}
 
             <FormField id="notes" label={t('Notes')} error={errors.notes}>
                 <TextArea

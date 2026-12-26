@@ -28,6 +28,8 @@ export const partyTexts = {
 export const kindLabels = {
     company: 'Company',
     individual: 'Individual',
+    architect: 'Architect',
+    shop: 'Shop',
 };
 
 /** Keeps only the filters that are set, so the address stays short. */

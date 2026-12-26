@@ -2,10 +2,12 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { useTranslation } from '@/i18n/I18nProvider';
 import { partyTexts } from '@/lib/partners';
 import { Head } from '@inertiajs/react';
+import AddressesSection from './Partials/AddressesSection';
 import ContactsSection from './Partials/ContactsSection';
+import CustomerPanels from './Partials/CustomerPanels';
 import PartyForm from './Partials/PartyForm';
 
-export default function Edit({ type, party, kinds, contacts }) {
+export default function Edit({ type, party, kinds, contacts, addresses = [] }) {
     const { t } = useTranslation();
     const title = t(partyTexts[type].edit);
 
@@ -26,11 +28,25 @@ export default function Edit({ type, party, kinds, contacts }) {
                     </div>
                 </div>
 
+                {type === 'customer' && (
+                    <div className="mx-auto max-w-4xl sm:px-6 lg:px-8">
+                        <div className="bg-white p-4 shadow sm:rounded-lg sm:p-8">
+                            <AddressesSection party={party} addresses={addresses} />
+                        </div>
+                    </div>
+                )}
+
                 <div className="mx-auto max-w-4xl sm:px-6 lg:px-8">
                     <div className="bg-white p-4 shadow sm:rounded-lg sm:p-8">
                         <ContactsSection type={type} party={party} contacts={contacts} />
                     </div>
                 </div>
+
+                {type === 'customer' && (
+                    <div className="mx-auto max-w-4xl sm:px-6 lg:px-8">
+                        <CustomerPanels />
+                    </div>
+                )}
             </div>
         </AuthenticatedLayout>
     );

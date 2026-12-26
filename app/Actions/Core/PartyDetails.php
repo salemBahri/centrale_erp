@@ -4,6 +4,7 @@ namespace App\Actions\Core;
 
 use App\Domain\Core\Parties\PartyKind;
 use App\Domain\Core\Parties\PartyProfile;
+use App\Domain\Core\Parties\PartyType;
 
 /** What a person fills in for a customer or a supplier. Empty text means "not given". */
 final readonly class PartyDetails
@@ -20,7 +21,14 @@ final readonly class PartyDetails
         public ?string $taxId = null,
         public ?string $notes = null,
         public bool $isActive = true,
+        public ?CustomerTerms $customerTerms = null,
     ) {}
+
+    /** The columns only a customer has (empty for a supplier, or when no terms were given). @return array<string, mixed> */
+    public function customerAttributes(PartyType $type): array
+    {
+        return $type === PartyType::Customer && $this->customerTerms !== null ? $this->customerTerms->attributes() : [];
+    }
 
     public function toProfile(): PartyProfile
     {

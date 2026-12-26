@@ -9,4 +9,6 @@ enum PartyKind: string
 {
     case Company = 'company';
     case Individual = 'individual';
+    case Architect = 'architect';
+    case Shop = 'shop';
 }

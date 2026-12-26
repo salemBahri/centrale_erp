@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Core;
 use App\Actions\Core\AddContact;
 use App\Actions\Core\ContactDetails;
 use App\Actions\Core\CreateParty;
+use App\Actions\Core\CustomerTerms;
+use App\Actions\Core\FindDuplicateCustomers;
 use App\Actions\Core\PartyDetails;
 use App\Actions\Core\UpdateContact;
 use App\Actions\Core\UpdateParty;
@@ -17,6 +19,7 @@ use App\Http\Requests\Core\StorePartyRequest;
 use App\Http\Requests\Core\UpdatePartyRequest;
 use App\Models\Core\Contact;
 use App\Models\Core\Customer;
+use App\Models\Core\CustomerAddress;
 use App\Models\Core\Party;
 use App\Models\Core\Supplier;
 use App\Support\Http\DomainErrorMessage;
@@ -45,7 +48,7 @@ class PartyController extends Controller
 
         $filters = [
             'search' => trim((string) $request->query('search', '')),
-            'kind' => PartyKind::tryFrom((string) $request->query('kind', ''))?->value ?? '',
+            'kind' => $this->kindOf($type, (string) $request->query('kind', '')),
             'show_inactive' => $request->boolean('show_inactive'),
         ];
 
@@ -79,7 +82,7 @@ class PartyController extends Controller
             'type' => $type->value,
             'parties' => $parties,
             'filters' => $filters,
-            'kinds' => $this->kinds(),
+            'kinds' => $this->kinds($type),
             'can' => ['manage' => Gate::allows($type->managePermission())],
         ]);
     }
@@ -89,15 +92,24 @@ class PartyController extends Controller
         $type = PartyType::from($type);
         Gate::authorize($type->managePermission());
 
-        return Inertia::render('Partners/Create', ['type' => $type->value, 'kinds' => $this->kinds()]);
+        return Inertia::render('Partners/Create', ['type' => $type->value, 'kinds' => $this->kinds($type)]);
     }
 
-    public function store(StorePartyRequest $request, string $type, CreateParty $createParty): RedirectResponse
+    public function store(StorePartyRequest $request, string $type, CreateParty $createParty, FindDuplicateCustomers $duplicates): RedirectResponse
     {
         $type = PartyType::from($type);
+        $data = $request->validated();
+
+        if ($type === PartyType::Customer && !$request->boolean('confirm_duplicate')) {
+            $warning = $this->duplicateWarning($duplicates, $data['phone'] ?? null, $data['tax_id'] ?? null, null);
+
+            if ($warning !== null) {
+                return back()->withInput()->withErrors(['duplicate' => $warning]);
+            }
+        }
 
         try {
-            $party = $createParty->handle($request->user(), $type, $this->details($request->validated(), true));
+            $party = $createParty->handle($request->user(), $type, $this->details($type, $data, true));
         } catch (DomainRuleException $e) {
             return back()->withInput()->withErrors(['form' => DomainErrorMessage::for($e)]);
         }
@@ -113,10 +125,11 @@ class PartyController extends Controller
         Gate::authorize($type->managePermission());
 
         $found = $this->find($type, $party);
+        $customer = $found instanceof Customer ? $found : null;
 
         return Inertia::render('Partners/Edit', [
             'type' => $type->value,
-            'kinds' => $this->kinds(),
+            'kinds' => $this->kinds($type),
             'party' => [
                 'id' => $found->id,
                 'code' => $found->code,
@@ -131,6 +144,9 @@ class PartyController extends Controller
                 'tax_id' => $found->tax_id,
                 'notes' => $found->notes,
                 'is_active' => $found->is_active,
+                'sales_channel' => $customer?->sales_channel?->value,
+                'advance_type' => $customer?->advance_type?->value,
+                'advance_value' => $customer?->advance_value === null ? null : $this->plain((string) $customer->advance_value),
             ],
             'contacts' => $found->contacts()->orderBy('id')->get()->map(fn (Contact $contact): array => [
                 'id' => $contact->id,
@@ -140,16 +156,36 @@ class PartyController extends Controller
                 'email' => $contact->email,
                 'is_active' => $contact->is_active,
             ])->all(),
+            'addresses' => $customer === null ? [] : $customer->addresses()->orderBy('id')->get()->map(fn (CustomerAddress $address): array => [
+                'id' => $address->id,
+                'kind' => $address->kind->value,
+                'label' => $address->label,
+                'address_line' => $address->address_line,
+                'city' => $address->city,
+                'governorate' => $address->governorate,
+                'country' => $address->country,
+                'is_default' => $address->is_default,
+                'is_active' => $address->is_active,
+            ])->all(),
         ]);
     }
 
-    public function update(UpdatePartyRequest $request, string $party, string $type, UpdateParty $updateParty): RedirectResponse
+    public function update(UpdatePartyRequest $request, string $party, string $type, UpdateParty $updateParty, FindDuplicateCustomers $duplicates): RedirectResponse
     {
         $type = PartyType::from($type);
         $found = $this->find($type, $party);
+        $data = $request->validated();
+
+        if ($type === PartyType::Customer && !$request->boolean('confirm_duplicate') && $this->contactDataChanged($found, $data)) {
+            $warning = $this->duplicateWarning($duplicates, $data['phone'] ?? null, $data['tax_id'] ?? null, $found->id);
+
+            if ($warning !== null) {
+                return back()->withInput()->withErrors(['duplicate' => $warning]);
+            }
+        }
 
         try {
-            $updateParty->handle($request->user(), $found, $this->details($request->validated(), filter_var($request->validated('is_active'), FILTER_VALIDATE_BOOLEAN)));
+            $updateParty->handle($request->user(), $found, $this->details($type, $data, filter_var($data['is_active'], FILTER_VALIDATE_BOOLEAN)));
         } catch (DomainRuleException $e) {
             return back()->withInput()->withErrors(['form' => DomainErrorMessage::for($e)]);
         }
@@ -218,7 +254,7 @@ class PartyController extends Controller
     }
 
     /** @param array<string, mixed> $data */
-    private function details(array $data, bool $isActive): PartyDetails
+    private function details(PartyType $type, array $data, bool $isActive): PartyDetails
     {
         return new PartyDetails(
             name: $data['name'],
@@ -232,6 +268,9 @@ class PartyController extends Controller
             taxId: $data['tax_id'] ?? null,
             notes: $data['notes'] ?? null,
             isActive: $isActive,
+            customerTerms: $type === PartyType::Customer
+                ? CustomerTerms::fromInput($data['sales_channel'] ?? null, $data['advance_type'] ?? null, $data['advance_value'] ?? null)
+                : null,
         );
     }
 
@@ -248,8 +287,42 @@ class PartyController extends Controller
     }
 
     /** @return list<string> */
-    private function kinds(): array
+    private function kinds(PartyType $type): array
     {
-        return array_map(static fn (PartyKind $kind): string => $kind->value, PartyKind::cases());
+        return array_map(static fn (PartyKind $kind): string => $kind->value, $type->kinds());
+    }
+
+    /** The kind asked for in the address, if this list has it. */
+    private function kindOf(PartyType $type, string $raw): string
+    {
+        return in_array($raw, $this->kinds($type), true) ? $raw : '';
+    }
+
+    /** Only a new or changed phone or tax ID is checked: a record saved as it is does not warn again. @param array<string, mixed> $data */
+    private function contactDataChanged(Party $party, array $data): bool
+    {
+        $phone = trim((string) ($data['phone'] ?? ''));
+        $tax = strtoupper(str_replace(' ', '', trim((string) ($data['tax_id'] ?? ''))));
+
+        return $phone !== (string) $party->phone || $tax !== (string) $party->tax_id;
+    }
+
+    private function duplicateWarning(FindDuplicateCustomers $duplicates, ?string $phone, ?string $taxId, ?int $exceptId): ?string
+    {
+        $found = $duplicates->handle($phone, $taxId, $exceptId);
+
+        if ($found->isEmpty()) {
+            return null;
+        }
+
+        return __('Another customer already has the same phone or tax ID: :list.', [
+            'list' => $found->map(fn (Customer $customer): string => $customer->code . ' ' . $customer->name)->implode(', '),
+        ]);
+    }
+
+    /** 30.000 is shown as 30 and 12.500 as 12.5. */
+    private function plain(string $value): string
+    {
+        return str_contains($value, '.') ? rtrim(rtrim($value, '0'), '.') : $value;
     }
 }
