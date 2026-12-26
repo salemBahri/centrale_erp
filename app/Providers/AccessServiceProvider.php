@@ -10,7 +10,7 @@ use Illuminate\Support\ServiceProvider;
 /**
  * TEMPORARY (phase 1). Until roles and permissions exist:
  * - the seeded administrator holds every management permission and may see costs;
- * - any signed-in user may look at items.
+ * - any signed-in user may look at items and units.
  * The permissions phase replaces this provider with permission-based gates.
  */
 class AccessServiceProvider extends ServiceProvider
@@ -30,10 +30,12 @@ class AccessServiceProvider extends ServiceProvider
             Permission::CUSTOMERS_MANAGE,
             Permission::SUPPLIERS_MANAGE,
             Permission::COSTS_VIEW,
+            Permission::UNITS_MANAGE,
         ] as $permission) {
             Gate::define($permission, $isAdministrator);
         }
 
         Gate::define(Permission::ITEMS_VIEW, static fn (User $user): bool => true);
+        Gate::define(Permission::UNITS_VIEW, static fn (User $user): bool => true);
     }
 }

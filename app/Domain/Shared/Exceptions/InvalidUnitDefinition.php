@@ -48,4 +48,32 @@ final class InvalidUnitDefinition extends DomainRuleException
             ['category' => $category, 'reason' => 'no_base'],
         );
     }
+
+    public static function noName(string $code): self
+    {
+        return new self(self::CODE, "Unit '{$code}' needs a name in at least one language.", ['unit' => $code, 'reason' => 'no_name']);
+    }
+
+    public static function nameTooLong(string $code): self
+    {
+        return new self(self::CODE, "A name of unit '{$code}' is longer than 100 characters.", ['unit' => $code, 'reason' => 'name_too_long']);
+    }
+
+    public static function badSymbol(string $code): self
+    {
+        return new self(
+            self::CODE,
+            "The symbol of unit '{$code}' must be 1 to 16 characters without spaces.",
+            ['unit' => $code, 'reason' => 'bad_symbol'],
+        );
+    }
+
+    public static function baseUnitInactive(string $code): self
+    {
+        return new self(
+            self::CODE,
+            "'{$code}' is the base unit of its category and cannot be switched off.",
+            ['unit' => $code, 'reason' => 'base_unit_inactive'],
+        );
+    }
 }

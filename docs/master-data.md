@@ -64,3 +64,12 @@
 - Creating chooses the type and the unit. Editing shows the code, the type and the unit but does not accept them: they are not read from the form. An item is switched off from its edit page (the "Active" box).
 - A refusal by a business rule is shown at the top of the form, in the person's language, from `lang/<locale>/errors.php` (by code, then reason). Validation messages come from the Form Requests and `lang/<locale>.json`.
 - The same checks guard translations: every `t('...')` phrase of the interface must exist in `lang/fr.json` and `lang/ar.json`; `errors.php` must define the same messages in the three languages.
+
+## Unit screens (batch 2.6)
+
+- Pages: `/inventory/units` (list), `/inventory/units/create`, `/inventory/units/{unit}/edit`. The list is not paged: a company has tens of units, not thousands.
+- Any signed-in user may look at units (`units.view`); adding and changing needs `units.manage` (the administrator only, until roles exist).
+- Adding: a code (letters, digits, `.` `_` `-`, up to 16, stored in lower case), a category, a factor against the base unit of the category (positive, up to 8 decimals), a symbol (up to 16 characters, no spaces) and at least one name. A new unit is never a base unit.
+- Editing: names, symbol and the active flag. The code and the category never change. The factor can be corrected only while no item uses the unit; the factor of a base unit is always 1. A base unit cannot be switched off. The reason is shown on the form in the person's language.
+- "In use" is counted in one place, `UnitUsage`; each context that starts to refer to units (stock, purchase lines) adds its count there.
+- Changing a unit refreshes the cached unit catalog, so conversions follow at once.

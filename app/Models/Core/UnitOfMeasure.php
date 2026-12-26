@@ -2,6 +2,7 @@
 
 namespace App\Models\Core;
 
+use App\Domain\Shared\Quantity\UnitLabels;
 use App\Models\Concerns\Auditable;
 use App\Support\Units\DatabaseUnitCatalog;
 use Illuminate\Database\Eloquent\Model;
@@ -41,5 +42,11 @@ class UnitOfMeasure extends Model
     public function isBase(): bool
     {
         return $this->base_category !== null;
+    }
+
+    /** The name in the given language (default: the current one), else the first one available. */
+    public function displayName(?string $locale = null): string
+    {
+        return UnitLabels::of($this->code, $this->names, $this->symbol)->forLocale($locale ?? app()->getLocale());
     }
 }

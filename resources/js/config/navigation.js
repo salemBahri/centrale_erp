@@ -1,8 +1,9 @@
 /**
  * Sidebar navigation: one config file. `label` is an English phrase that is
- * translated with t(). `route` is a Ziggy route name; `permission` is the
- * permission needed to see the entry (null = everyone signed in). The server
- * enforces access anyway: hiding an entry is only for usability.
+ * translated with t(). `route` is a Ziggy route name (`match` is the pattern
+ * that marks the entry as current); `permission` is the permission needed to
+ * see the entry (null = everyone signed in). The server enforces access
+ * anyway: hiding an entry is only for usability.
  */
 export const navigation = [
     {
@@ -14,6 +15,26 @@ export const navigation = [
                 label: 'Dashboard',
                 route: 'dashboard',
                 permission: null,
+            },
+        ],
+    },
+    {
+        key: 'inventory',
+        label: 'Inventory',
+        items: [
+            {
+                key: 'items',
+                label: 'Items',
+                route: 'inventory.items.index',
+                match: 'inventory.items.*',
+                permission: 'items.view',
+            },
+            {
+                key: 'units',
+                label: 'Units',
+                route: 'inventory.units.index',
+                match: 'inventory.units.*',
+                permission: 'units.view',
             },
         ],
     },

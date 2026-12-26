@@ -1,4 +1,4 @@
-import { createElement } from 'react';
+import { createElement, useState } from 'react';
 import { vi } from 'vitest';
 
 /**
@@ -15,6 +15,13 @@ export const router = {
     on: vi.fn(() => () => {}),
 };
 
+/** What useForm reports: errors to show, and what was submitted. */
+export const formState = { errors: {}, submitted: [] };
+
+export function setFormErrors(errors) {
+    formState.errors = errors;
+}
+
 export function setPageProps(props) {
     page.props = props;
 }
@@ -28,6 +35,8 @@ export function setCurrentRoute(name) {
 export function resetInertia() {
     page.props = {};
     currentRoute = null;
+    formState.errors = {};
+    formState.submitted.length = 0;
 }
 
 export function installRoute() {
@@ -42,7 +51,34 @@ export function installRoute() {
             : `url:${name}`;
 }
 
+function useForm(initial) {
+    const [data, setDataState] = useState(initial);
+
+    const setData = (keyOrObject, value) =>
+        setDataState((current) =>
+            typeof keyOrObject === 'string'
+                ? { ...current, [keyOrObject]: value }
+                : { ...current, ...keyOrObject },
+        );
+
+    const record = (method) => (url) => {
+        formState.submitted.push({ method, url, data });
+    };
+
+    return {
+        data,
+        setData,
+        errors: formState.errors,
+        processing: false,
+        post: record('post'),
+        put: record('put'),
+        patch: record('patch'),
+        reset: () => {},
+    };
+}
+
 export const inertiaMock = {
+    useForm,
     usePage: () => page,
     router,
     Head: () => null,
