@@ -45,3 +45,13 @@
 - The seeder creates `MAIN` (Dépôt principal) when missing and never touches an existing warehouse.
 - Warehouses are deactivated, never deleted. Deactivating one that holds stock will be refused once stock exists.
 - Creating and changing warehouses needs the `warehouses.manage` permission (the administrator only, until roles exist).
+
+## Customers and suppliers (batch 2.4)
+
+- Two separate lists, `customers` and `suppliers`, with the same fields. A firm that is both is entered in each; the two entries are not linked.
+- Fields: a generated code, a name (one language, up to 150 characters), a kind (company or individual), phone, email, address (line, city, governorate, country code), tax identifier (matricule fiscal), notes, and an active flag. Everything but the name and the kind is optional; empty means "not given".
+- Checks: the phone may hold a plus sign, digits, spaces, dots, dashes and brackets (6 to 30 characters); the email is checked and stored in lower case; the country is a 2-letter code in capitals; the tax identifier loses its spaces and is stored in capitals (3 to 30 characters of capitals, digits, slash, dot, dash). Two parties may have the same name or the same tax identifier: a head office and its branches do.
+- The code is generated: `CLI-00001` for customers, `FOU-00001` for suppliers. The prefixes and the number of digits are settings (`customer_code_prefix`, `supplier_code_prefix`, `party_code_width`). The counter belongs to the prefix. A refused entry never uses up a number. The code never changes.
+- Contacts are the people to talk to at a customer or a supplier (name, role, phone, email). They are switched off when the person leaves, never deleted.
+- Customers, suppliers and their contacts are deactivated, never deleted. Deactivating one that has open documents will be refused once those exist.
+- Creating and changing customers needs `customers.manage`; suppliers need `suppliers.manage` (the administrator only, until roles exist).

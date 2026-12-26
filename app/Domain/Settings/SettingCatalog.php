@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Settings;
 
+use App\Domain\Core\Parties\PartyCodeFormat;
+use App\Domain\Core\Parties\PartyType;
 use App\Domain\Inventory\Enums\OverconsumptionPolicy;
 use App\Domain\Inventory\Items\ItemCodeFormat;
 use App\Domain\Inventory\Items\ItemType;
@@ -67,7 +69,30 @@ final class SettingCatalog
                 WarehouseCode::PATTERN,
                 true,
             ),
+            new SettingDefinition(
+                SettingKey::PARTY_CODE_WIDTH,
+                'core',
+                SettingType::Integer,
+                '5',
+                [],
+                (string) PartyCodeFormat::MIN_WIDTH,
+                (string) PartyCodeFormat::MAX_WIDTH,
+            ),
         ];
+
+        foreach (PartyType::cases() as $type) {
+            $definitions[] = new SettingDefinition(
+                $type->prefixSettingKey(),
+                'core',
+                SettingType::Text,
+                $type->defaultPrefix(),
+                [],
+                null,
+                null,
+                PartyCodeFormat::PREFIX_PATTERN,
+                true,
+            );
+        }
 
         foreach (ItemType::cases() as $type) {
             $definitions[] = new SettingDefinition(
