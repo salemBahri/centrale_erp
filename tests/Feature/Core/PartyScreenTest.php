@@ -198,8 +198,8 @@ class PartyScreenTest extends TestCase
     #[DataProvider('lists')]
     public function test_those_who_may_not_manage_cannot_add(string $type, string $prefix, string $model): void
     {
-        $this->actingAs($this->member)->postJson(route("{$prefix}.store"), $this->payload())->assertForbidden();
         $this->postJson(route("{$prefix}.store"), $this->payload())->assertUnauthorized();
+        $this->actingAs($this->member)->postJson(route("{$prefix}.store"), $this->payload())->assertForbidden();
 
         $this->assertSame(0, $model::count());
     }
@@ -349,8 +349,8 @@ class PartyScreenTest extends TestCase
     {
         $party = $model::factory()->create(['name' => 'Ancien']);
 
-        $this->actingAs($this->member)->putJson(route("{$prefix}.update", $party->id), $this->editPayload(['name' => 'Hacked']))->assertForbidden();
         $this->putJson(route("{$prefix}.update", $party->id), $this->editPayload())->assertUnauthorized();
+        $this->actingAs($this->member)->putJson(route("{$prefix}.update", $party->id), $this->editPayload(['name' => 'Hacked']))->assertForbidden();
 
         $this->assertSame('Ancien', $party->fresh()->name);
     }

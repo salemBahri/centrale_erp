@@ -26,7 +26,14 @@ use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** The screens of customers and suppliers. The route says which list; the lists never mix. */
+/**
+ * The screens of customers and suppliers. The route says which list (through
+ * its "type" default); the lists never mix.
+ *
+ * Laravel hands plain route values to a method by position, not by name: the
+ * values written in the address come first ({party}, {contact}), the route's
+ * "type" default comes last. Keep $type after them in every method.
+ */
 class PartyController extends Controller
 {
     private const PER_PAGE = 25;
@@ -100,7 +107,7 @@ class PartyController extends Controller
             ->with('success', $this->message($type, 'created', $party->code));
     }
 
-    public function edit(string $type, int $party): Response
+    public function edit(string $party, string $type): Response
     {
         $type = PartyType::from($type);
         Gate::authorize($type->managePermission());
@@ -136,7 +143,7 @@ class PartyController extends Controller
         ]);
     }
 
-    public function update(UpdatePartyRequest $request, string $type, int $party, UpdateParty $updateParty): RedirectResponse
+    public function update(UpdatePartyRequest $request, string $party, string $type, UpdateParty $updateParty): RedirectResponse
     {
         $type = PartyType::from($type);
         $found = $this->find($type, $party);
@@ -152,7 +159,7 @@ class PartyController extends Controller
             ->with('success', $this->message($type, 'saved', $found->code));
     }
 
-    public function storeContact(ContactRequest $request, string $type, int $party, AddContact $addContact): RedirectResponse
+    public function storeContact(ContactRequest $request, string $party, string $type, AddContact $addContact): RedirectResponse
     {
         $found = $this->find(PartyType::from($type), $party);
 
@@ -165,7 +172,7 @@ class PartyController extends Controller
         return back()->with('success', __('Contact added.'));
     }
 
-    public function updateContact(ContactRequest $request, string $type, int $party, int $contact, UpdateContact $updateContact): RedirectResponse
+    public function updateContact(ContactRequest $request, string $party, string $contact, string $type, UpdateContact $updateContact): RedirectResponse
     {
         $found = $this->find(PartyType::from($type), $party);
         $contactModel = $found->contacts()->findOrFail($contact);
@@ -189,7 +196,8 @@ class PartyController extends Controller
         return $type === PartyType::Customer ? Customer::class : Supplier::class;
     }
 
-    private function find(PartyType $type, int $id): Party
+    /** Route parameters arrive as text; the routes only allow digits. */
+    private function find(PartyType $type, string $id): Party
     {
         return $this->model($type)::query()->findOrFail($id);
     }

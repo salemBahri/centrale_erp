@@ -151,8 +151,8 @@ class WarehouseScreenTest extends TestCase
 
     public function test_those_who_may_not_manage_warehouses_cannot_add_one(): void
     {
-        $this->actingAs($this->member)->postJson(route('inventory.warehouses.store'), ['code' => 'DEPO2', 'name' => 'X', 'kind' => 'company'])->assertForbidden();
         $this->postJson(route('inventory.warehouses.store'), ['code' => 'DEPO2', 'name' => 'X', 'kind' => 'company'])->assertUnauthorized();
+        $this->actingAs($this->member)->postJson(route('inventory.warehouses.store'), ['code' => 'DEPO2', 'name' => 'X', 'kind' => 'company'])->assertForbidden();
 
         $this->assertSame(1, Warehouse::count());
     }
@@ -261,8 +261,8 @@ class WarehouseScreenTest extends TestCase
     {
         $depot = Warehouse::factory()->create(['code' => 'DEPO2', 'name' => 'Ancien']);
 
-        $this->actingAs($this->member)->putJson(route('inventory.warehouses.update', $depot), $this->editPayload(['name' => 'Hacked']))->assertForbidden();
         $this->putJson(route('inventory.warehouses.update', $depot), $this->editPayload())->assertUnauthorized();
+        $this->actingAs($this->member)->putJson(route('inventory.warehouses.update', $depot), $this->editPayload(['name' => 'Hacked']))->assertForbidden();
 
         $this->assertSame('Ancien', $depot->fresh()->name);
     }

@@ -3,7 +3,7 @@
 namespace Tests\Feature\Core;
 
 use App\Domain\Inventory\Exceptions\InvalidItem;
-use App\Domain\Shared\Exceptions\InvalidUnitDefinition;
+use App\Domain\Shared\Exceptions\DomainRuleException;
 use App\Domain\Shared\Exceptions\UnknownUnit;
 use App\Domain\Shared\Quantity\Unit;
 use App\Support\Http\DomainErrorMessage;
@@ -46,8 +46,10 @@ class DomainErrorMessageTest extends TestCase
     {
         app()->setLocale('fr');
 
-        $exception = InvalidUnitDefinition::duplicate('m');
+        // A rule nobody has translated: made here so the test never depends on which rules get translated later.
+        $exception = new class('UNTRANSLATED_RULE_FOR_TESTS', 'The rule says this in its own words.', ['reason' => 'whatever']) extends DomainRuleException {
+        };
 
-        $this->assertSame($exception->getMessage(), DomainErrorMessage::for($exception));
+        $this->assertSame('The rule says this in its own words.', DomainErrorMessage::for($exception));
     }
 }

@@ -200,7 +200,7 @@ class UnitScreenTest extends TestCase
         $this->assertSame('yd', UnitOfMeasure::latest('id')->first()->code);
     }
 
-    public function test_those_who_may_not_manage_units_are_refused(): void
+    public function test_those_who_may_not_manage_units_cannot_add_one(): void
     {
         $this->actingAs($this->member)->postJson(route('inventory.units.store'), $this->payload())->assertForbidden();
 
@@ -393,7 +393,7 @@ class UnitScreenTest extends TestCase
         $this->assertSame('0.91440000', $yard->fresh()->factor_to_base);
     }
 
-    public function test_those_who_may_not_manage_units_are_refused(): void
+    public function test_those_who_may_not_manage_units_cannot_change_one(): void
     {
         $yard = $this->yard();
 
