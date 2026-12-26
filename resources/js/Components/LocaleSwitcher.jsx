@@ -3,13 +3,19 @@ import { router, usePage } from '@inertiajs/react';
 
 export default function LocaleSwitcher({ className = '' }) {
     const { locales, locale } = usePage().props;
-    const { t } = useTranslation();
+    const { t, applyLocale } = useTranslation();
 
     const change = (event) => {
         router.post(
             route('locale.update'),
             { locale: event.target.value },
-            { preserveScroll: true, preserveState: true },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                // The page answered with the new language: switch the words and the direction now.
+                onSuccess: (page) =>
+                    applyLocale(page.props.locale, page.props.direction),
+            },
         );
     };
 

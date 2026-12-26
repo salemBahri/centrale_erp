@@ -15,6 +15,7 @@ const I18nContext = createContext({
     locale: 'en',
     direction: 'ltr',
     t: (key, params) => translate({}, key, params),
+    applyLocale: () => {},
 });
 
 export function I18nProvider({
@@ -29,6 +30,7 @@ export function I18nProvider({
         dictionary: initialDictionary,
     });
     const currentLocale = useRef(initialLocale);
+    const mounted = useRef(true);
 
     // Keep <html lang dir> in step with the language.
     useEffect(() => {
@@ -36,31 +38,42 @@ export function I18nProvider({
         document.documentElement.dir = state.direction;
     }, [state.locale, state.direction]);
 
-    // When a visit brings another language, load its dictionary and switch.
+    // Switch to another language: load its dictionary, then change everything at once.
+    const applyLocale = useCallback((locale, direction) => {
+        if (!locale || locale === currentLocale.current) {
+            return;
+        }
+
+        currentLocale.current = locale;
+
+        loadDictionary(locale)
+            .then((dictionary) => {
+                if (mounted.current) {
+                    setState({ locale, direction: direction || 'ltr', dictionary });
+                }
+            })
+            .catch((error) => {
+                // Let the next attempt retry instead of staying stuck on a language that never loaded.
+                currentLocale.current = state.locale;
+                console.error('Could not load the dictionary of "' + locale + '".', error);
+            });
+    }, [state.locale]);
+
+    // A visit that brings another language (for instance after a redirect).
     useEffect(() => {
-        let active = true;
+        mounted.current = true;
 
         const stop = router.on('navigate', (event) => {
             const { locale, direction } = event.detail.page.props;
 
-            if (!locale || locale === currentLocale.current) {
-                return;
-            }
-
-            currentLocale.current = locale;
-
-            loadDictionary(locale).then((dictionary) => {
-                if (active) {
-                    setState({ locale, direction, dictionary });
-                }
-            });
+            applyLocale(locale, direction);
         });
 
         return () => {
-            active = false;
+            mounted.current = false;
             stop();
         };
-    }, []);
+    }, [applyLocale]);
 
     const t = useCallback(
         (key, params) => translate(state.dictionary, key, params),
@@ -68,8 +81,8 @@ export function I18nProvider({
     );
 
     const value = useMemo(
-        () => ({ locale: state.locale, direction: state.direction, t }),
-        [state.locale, state.direction, t],
+        () => ({ locale: state.locale, direction: state.direction, t, applyLocale }),
+        [state.locale, state.direction, t, applyLocale],
     );
 
     return (

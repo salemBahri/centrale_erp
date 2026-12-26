@@ -41,7 +41,11 @@ describe('LocaleSwitcher', () => {
         expect(router.post).toHaveBeenCalledWith(
             'url:locale.update',
             { locale: 'ar' },
-            { preserveScroll: true, preserveState: true },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: expect.any(Function),
+            },
         );
     });
 
