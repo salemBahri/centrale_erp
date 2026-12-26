@@ -15,6 +15,9 @@ final readonly class SettingDefinition
     /**
      * @param list<string> $options allowed values of a Choice setting
      * @param ?string $min lowest accepted value of an Integer or Decimal setting
+     * @param ?string $max highest accepted value of an Integer or Decimal setting
+     * @param ?string $pattern regular expression a Text value must match
+     * @param bool $uppercase a Text value is stored in capitals
      */
     public function __construct(
         public string $key,
@@ -23,6 +26,9 @@ final readonly class SettingDefinition
         public string $default,
         public array $options = [],
         public ?string $min = null,
+        public ?string $max = null,
+        public ?string $pattern = null,
+        public bool $uppercase = false,
     ) {}
 
     /** Returns the value in the form it is stored, or throws INVALID_SETTING_VALUE. */
@@ -30,8 +36,12 @@ final readonly class SettingDefinition
     {
         $value = trim($raw);
 
+        if ($this->type === SettingType::Text && $this->uppercase) {
+            $value = strtoupper($value);
+        }
+
         $valid = match ($this->type) {
-            SettingType::Text => $value !== '',
+            SettingType::Text => $value !== '' && ($this->pattern === null || preg_match($this->pattern, $value) === 1),
             SettingType::Integer => preg_match('/^-?\d+$/', $value) === 1,
             SettingType::Decimal => preg_match('/^-?\d+(\.\d+)?$/', $value) === 1,
             SettingType::Boolean => in_array(strtolower($value), ['1', '0', 'true', 'false'], true),
@@ -53,6 +63,10 @@ final readonly class SettingDefinition
         $numeric = $this->type === SettingType::Integer || $this->type === SettingType::Decimal;
 
         if ($numeric && $this->min !== null && bccomp($value, $this->min, 10) < 0) {
+            throw InvalidSettingValue::for($this->key, $raw);
+        }
+
+        if ($numeric && $this->max !== null && bccomp($value, $this->max, 10) > 0) {
             throw InvalidSettingValue::for($this->key, $raw);
         }
 

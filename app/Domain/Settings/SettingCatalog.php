@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Settings;
 
 use App\Domain\Inventory\Enums\OverconsumptionPolicy;
+use App\Domain\Inventory\Items\ItemCodeFormat;
+use App\Domain\Inventory\Items\ItemType;
 use App\Domain\Sales\Enums\AdvancePlanningPolicy;
 use App\Domain\Shared\SettingKey;
 
@@ -12,8 +14,7 @@ use App\Domain\Shared\SettingKey;
  * The settings that exist, with their defaults. This is the single source
  * for the seeder and for validation on write.
  *
- * overconsumption_policy: the default (override_with_permission) is
- * PROPOSED and still to be confirmed; it can be changed by an administrator.
+ * overconsumption_policy: the default is override_with_permission (confirmed).
  */
 final class SettingCatalog
 {
@@ -22,7 +23,7 @@ final class SettingCatalog
     /** @return list<SettingDefinition> */
     public static function all(): array
     {
-        return [
+        $definitions = [
             new SettingDefinition(
                 SettingKey::OVERCONSUMPTION_PERCENT,
                 'production',
@@ -45,7 +46,32 @@ final class SettingCatalog
                 AdvancePlanningPolicy::Warn->value,
                 array_map(static fn (AdvancePlanningPolicy $p): string => $p->value, AdvancePlanningPolicy::cases()),
             ),
+            new SettingDefinition(
+                SettingKey::ITEM_CODE_WIDTH,
+                'inventory',
+                SettingType::Integer,
+                '5',
+                [],
+                (string) ItemCodeFormat::MIN_WIDTH,
+                (string) ItemCodeFormat::MAX_WIDTH,
+            ),
         ];
+
+        foreach (ItemType::cases() as $type) {
+            $definitions[] = new SettingDefinition(
+                ItemCodeFormat::prefixSettingKey($type),
+                'inventory',
+                SettingType::Text,
+                $type->defaultPrefix(),
+                [],
+                null,
+                null,
+                ItemCodeFormat::PREFIX_PATTERN,
+                true,
+            );
+        }
+
+        return $definitions;
     }
 
     public static function find(string $key): ?SettingDefinition

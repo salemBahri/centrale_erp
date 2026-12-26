@@ -23,3 +23,14 @@
 - One currency (TND), 3 decimals.
 - One factory, several warehouses.
 - Item code format comes from settings (batch 2.2).
+
+## Items (batch 2.2)
+
+- One table for every kind of item: raw material, fabric, foam, accessory, packaging, semi-finished, finished product, service. The type is a choice.
+- Each item has: a generated code, names in Arabic / French / English (at least one), a type, a stock unit, "can be purchased", "can be sold", "tracks stock", a sale price, a standard cost (TND, 3 decimals, either can be unknown) and an active flag.
+- A service is counted and reserved like any other item by default. If a particular service must not have stock, its "tracks stock" flag is switched off.
+- The code is generated: `PREFIX-00001`. The prefix of each type and the number of digits are settings (`item_code_prefix_<type>`, `item_code_width`). The counter belongs to the prefix, so two types with the same prefix share it. A code never changes once given.
+- Everything is checked before a number is taken: a refused item never uses up a code. If the surrounding work is rolled back the number is given back.
+- The code, the type and the unit are fixed after creation. Changing a unit once there is stock needs a conversion and comes later with stock movements.
+- Items are deactivated, never deleted. Deactivating an item that has stock or open documents will be refused once those exist.
+- Creating and changing items needs the `items.manage` permission (the administrator only, until roles exist).

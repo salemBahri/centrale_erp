@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 
 final class SettingCatalogTest extends TestCase
 {
-    public function test_the_first_three_settings_exist(): void
+    public function test_the_first_three_settings_come_first(): void
     {
         $keys = array_map(fn ($d) => $d->key, SettingCatalog::all());
 
@@ -21,7 +21,7 @@ final class SettingCatalogTest extends TestCase
             SettingKey::OVERCONSUMPTION_PERCENT,
             SettingKey::OVERCONSUMPTION_POLICY,
             SettingKey::ADVANCE_REQUIRED_FOR_PLANNING,
-        ], $keys);
+        ], array_slice($keys, 0, 3));
     }
 
     public function test_the_confirmed_defaults(): void

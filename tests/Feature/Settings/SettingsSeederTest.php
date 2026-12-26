@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Settings;
 
+use App\Domain\Settings\SettingCatalog;
 use App\Models\Setting;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -17,7 +18,7 @@ class SettingsSeederTest extends TestCase
     {
         $this->seed(SettingsSeeder::class);
 
-        $this->assertSame(3, Setting::count());
+        $this->assertSame(count(SettingCatalog::all()), Setting::count());
 
         $percent = Setting::where('key', 'overconsumption_percent')->sole();
         $this->assertSame('10', $percent->value);
@@ -39,7 +40,7 @@ class SettingsSeederTest extends TestCase
         $this->seed(SettingsSeeder::class);
         $this->seed(SettingsSeeder::class);
 
-        $this->assertSame(3, Setting::count());
+        $this->assertSame(count(SettingCatalog::all()), Setting::count());
     }
 
     public function test_it_never_overwrites_a_value_an_administrator_changed(): void
@@ -72,6 +73,6 @@ class SettingsSeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertSame(1, User::where('email', 'admin@rabt.test')->count());
-        $this->assertSame(3, Setting::count());
+        $this->assertSame(count(SettingCatalog::all()), Setting::count());
     }
 }

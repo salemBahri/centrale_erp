@@ -9,17 +9,19 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * TEMPORARY (phase 1). Until roles and permissions exist, the only account
- * allowed to manage settings is the seeded administrator. The permissions
- * phase replaces this provider with permission-based gates.
+ * allowed to manage settings and items is the seeded administrator. The
+ * permissions phase replaces this provider with permission-based gates.
  */
 class AccessServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        Gate::define(Permission::SETTINGS_MANAGE, function (User $user): bool {
-            $admin = config('rabt.admin.email');
+        foreach ([Permission::SETTINGS_MANAGE, Permission::ITEMS_MANAGE] as $permission) {
+            Gate::define($permission, function (User $user): bool {
+                $admin = config('rabt.admin.email');
 
-            return filled($admin) && strcasecmp($user->email, (string) $admin) === 0;
-        });
+                return filled($admin) && strcasecmp($user->email, (string) $admin) === 0;
+            });
+        }
     }
 }
