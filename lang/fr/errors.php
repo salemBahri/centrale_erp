@@ -31,4 +31,12 @@ return [
         'default_wrong_kind' => "Seul un entrepôt qui contient le stock propre de la société peut être l'entrepôt de réception par défaut.",
         'is_default' => "C'est l'entrepôt de réception par défaut : choisissez-en un autre avant de le désactiver.",
     ],
+    'INVALID_PARTY' => [
+        'empty' => 'Ce champ est obligatoire.',
+        'too_long' => 'Ce texte est trop long.',
+        'bad_format' => "Cette valeur n'est pas écrite correctement.",
+        'bad_prefix' => 'Le préfixe du code doit avoir de 1 à 6 majuscules ou chiffres. Demandez à un administrateur de vérifier les paramètres.',
+        'bad_width' => "La largeur du numéro de code n'est pas valide. Demandez à un administrateur de vérifier les paramètres.",
+        'bad_sequence' => "Le numéro de code n'est pas valide. Demandez à un administrateur de vérifier les paramètres.",
+    ],
 ];

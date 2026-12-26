@@ -80,3 +80,12 @@
 - The list searches the code and the name, filters by kind, hides inactive warehouses unless asked, and marks the default receiving warehouse. It is not paged.
 - Adding chooses the code (2 to 10 letters or digits, stored in capitals) and the kind (company stock, customer goods, quarantine) with a line explaining the kind chosen. Editing shows both but fixes them; the name and the active flag can change.
 - The default receiving warehouse is chosen from the edit page ("Make default", after a confirmation). Only a warehouse that is in use and holds the company's own stock can be the default. The choice is made through the settings, so it is recorded with who made it and the old and new value. The default cannot be switched off: choose another one first.
+
+## Customer and supplier screens (batch 2.8)
+
+- Pages: `/customers` and `/suppliers` (list), `/create`, `/{id}/edit`. One controller serves both: the route says which list, and the two lists never mix (a supplier's id is not found under customers).
+- Customers and suppliers hold names, phones and e-mails: only the administrator may look at them (`customers.view`, `suppliers.view`) or change them (`customers.manage`, `suppliers.manage`) until roles exist.
+- The list searches the code, the name, the phone, the e-mail and the tax ID, filters by kind (company or individual), hides inactive ones unless asked, and shows 25 a page in code order.
+- Adding takes a name and a kind (everything else is optional) and gives the next code of the list (`CLI-00001`, `FOU-00001`); the person lands on the edit page to add contacts. The code never changes. Details are cleaned by the domain (e-mail in lower case, country and tax ID in capitals, empty text becomes "not given").
+- A customer or supplier is switched off from its edit page, never deleted.
+- Contacts (the people to talk to) are listed, added, changed and switched off on the edit page; a contact is reachable only through its own customer or supplier.

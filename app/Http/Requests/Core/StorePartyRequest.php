@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Http\Requests\Core;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
+
+class StorePartyRequest extends FormRequest
+{
+    use PartyFields;
+
+    public function authorize(): bool
+    {
+        return Gate::allows($this->partyType()->managePermission());
+    }
+
+    /** @return array<string, mixed> */
+    public function rules(): array
+    {
+        return $this->profileRules();
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return $this->profileMessages();
+    }
+}

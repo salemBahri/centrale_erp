@@ -48,6 +48,8 @@ class EffectivePermissionsTest extends TestCase
             Permission::UNITS_VIEW,
             Permission::UNITS_MANAGE,
             Permission::WAREHOUSES_VIEW,
+            Permission::CUSTOMERS_VIEW,
+            Permission::SUPPLIERS_VIEW,
         ], EffectivePermissions::for($admin));
     }
 

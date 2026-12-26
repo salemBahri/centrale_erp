@@ -29,6 +29,14 @@ enum PartyType: string
         };
     }
 
+    public function viewPermission(): string
+    {
+        return match ($this) {
+            self::Customer => Permission::CUSTOMERS_VIEW,
+            self::Supplier => Permission::SUPPLIERS_VIEW,
+        };
+    }
+
     public function managePermission(): string
     {
         return match ($this) {

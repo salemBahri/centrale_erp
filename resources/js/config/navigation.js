@@ -45,4 +45,24 @@ export const navigation = [
             },
         ],
     },
+    {
+        key: 'partners',
+        label: 'Customers and suppliers',
+        items: [
+            {
+                key: 'customers',
+                label: 'Customers',
+                route: 'customers.index',
+                match: 'customers.*',
+                permission: 'customers.view',
+            },
+            {
+                key: 'suppliers',
+                label: 'Suppliers',
+                route: 'suppliers.index',
+                match: 'suppliers.*',
+                permission: 'suppliers.view',
+            },
+        ],
+    },
 ];

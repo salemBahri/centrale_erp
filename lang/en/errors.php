@@ -31,4 +31,12 @@ return [
         'default_wrong_kind' => "Only a warehouse that holds the company's own stock can be the default receiving warehouse.",
         'is_default' => 'This is the default receiving warehouse: choose another one before switching it off.',
     ],
+    'INVALID_PARTY' => [
+        'empty' => 'This field is required.',
+        'too_long' => 'This text is too long.',
+        'bad_format' => 'This value is not written correctly.',
+        'bad_prefix' => 'The code prefix must be 1 to 6 capital letters or digits. Ask an administrator to check the settings.',
+        'bad_width' => 'The code number width is not valid. Ask an administrator to check the settings.',
+        'bad_sequence' => 'The code number is not valid. Ask an administrator to check the settings.',
+    ],
 ];
