@@ -63,6 +63,7 @@ final class UpdateUnit
             $locked->fill([
                 'factor_to_base' => $factor,
                 'symbol' => $labels->symbol,
+                'decimals' => $changes->decimals ?? $locked->decimals,
                 'is_active' => $changes->isActive,
             ])->save();
 

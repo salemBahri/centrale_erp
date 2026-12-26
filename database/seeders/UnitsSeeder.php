@@ -8,6 +8,9 @@ use Illuminate\Database\Seeder;
 
 class UnitsSeeder extends Seeder
 {
+    /** Digits kept after the decimal point, per standard unit. */
+    public const DECIMALS = ['pce' => 0, 'm' => 3, 'ml' => 3, 'cm' => 1, 'mm' => 0, 'm2' => 3, 'm3' => 3, 'l' => 3, 'kg' => 3, 'g' => 0];
+
     /** Display data per unit code: symbol and the name in each language. */
     public const DISPLAY = [
         'pce' => ['symbol' => 'pce', 'names' => ['ar' => 'قطعة', 'fr' => 'Pièce', 'en' => 'Piece']],
@@ -41,6 +44,7 @@ class UnitsSeeder extends Seeder
                 'factor_to_base' => $definition->factorToBase,
                 'base_category' => $definition->isBase ? $definition->category->value : null,
                 'symbol' => self::DISPLAY[$code]['symbol'],
+                'decimals' => self::DECIMALS[$code] ?? 3,
                 'names' => self::DISPLAY[$code]['names'],
                 'is_active' => true,
             ]);

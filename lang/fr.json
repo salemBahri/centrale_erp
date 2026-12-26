@@ -186,5 +186,9 @@
     "Enter a valid email address.": "Saisissez une adresse e-mail valide.",
     "Use a two-letter country code, such as TN.": "Utilisez un code pays à deux lettres, par exemple TN.",
     "Use 3 to 30 letters, digits, slash, dot or dash.": "Utilisez de 3 à 30 lettres, chiffres, barres obliques, points ou tirets.",
-    "This text is too long.": "Ce texte est trop long."
+    "This text is too long.": "Ce texte est trop long.",
+    "Decimals": "Décimales",
+    "Enter a whole number from 0 to 6.": "Saisissez un nombre entier de 0 à 6.",
+    "How many digits quantities in this unit keep after the decimal point.": "Combien de chiffres après la virgule les quantités de cette unité conservent.",
+    "The number of decimals cannot be changed because items already use this unit.": "Le nombre de décimales ne peut pas être modifié car des articles utilisent déjà cette unité."
 }

@@ -35,6 +35,9 @@ class UpdateUnitRequest extends FormRequest
     /** @return list<callable> */
     public function after(): array
     {
-        return [fn (Validator $validator) => $this->requireOneName($validator)];
+        return [
+            fn (Validator $validator) => $this->requireOneName($validator),
+            fn (Validator $validator) => $this->keepDecimalsWhenUsed($validator),
+        ];
     }
 }

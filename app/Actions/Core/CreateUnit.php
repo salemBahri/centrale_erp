@@ -48,6 +48,7 @@ final class CreateUnit
                 'factor_to_base' => $definition->factorToBase,
                 'base_category' => null,
                 'symbol' => $labels->symbol,
+                'decimals' => $details->decimals,
                 'names' => $labels->names,
                 'is_active' => $details->isActive,
             ]);

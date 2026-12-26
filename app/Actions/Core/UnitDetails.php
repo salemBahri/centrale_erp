@@ -13,5 +13,6 @@ final readonly class UnitDetails
         public array $names,
         public string $symbol,
         public bool $isActive = true,
+        public int $decimals = 3,
     ) {}
 }

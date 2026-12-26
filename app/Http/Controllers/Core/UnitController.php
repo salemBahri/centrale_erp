@@ -82,6 +82,7 @@ class UnitController extends Controller
                 factorToBase: $data['factor_to_base'],
                 names: $this->names($data),
                 symbol: $data['symbol'],
+                decimals: (int) ($data['decimals'] ?? 3),
             ));
         } catch (DomainRuleException $e) {
             return back()->withInput()->withErrors(['form' => DomainErrorMessage::for($e)]);
@@ -108,6 +109,8 @@ class UnitController extends Controller
                 'factor_to_base' => $this->plain($unit->factor_to_base),
                 'is_base' => $unit->isBase(),
                 'is_active' => $unit->is_active,
+                'decimals' => $unit->decimals,
+                'decimals_locked' => $usedBy > 0,
                 'used_by' => $usedBy,
                 'factor_locked' => $unit->isBase() || $usedBy > 0,
             ],
@@ -124,6 +127,7 @@ class UnitController extends Controller
                 symbol: $data['symbol'],
                 isActive: filter_var($data['is_active'], FILTER_VALIDATE_BOOLEAN),
                 factorToBase: $data['factor_to_base'] ?? null,
+                decimals: isset($data['decimals']) ? (int) $data['decimals'] : null,
             ));
         } catch (DomainRuleException $e) {
             return back()->withInput()->withErrors(['form' => DomainErrorMessage::for($e)]);

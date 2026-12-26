@@ -11,5 +11,6 @@ final readonly class UnitChanges
         public string $symbol,
         public bool $isActive,
         public ?string $factorToBase = null,
+        public ?int $decimals = null,
     ) {}
 }

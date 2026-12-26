@@ -27,6 +27,7 @@ export default function UnitForm({ mode, unit = null, categories = [] }) {
         category: '',
         factor_to_base: unit?.factor_to_base ?? '',
         symbol: unit?.symbol ?? '',
+        decimals: unit?.decimals ?? 3,
         names: unit?.names ?? { ar: '', fr: '', en: '' },
         is_active: unit?.is_active ?? true,
     });
@@ -139,6 +140,29 @@ export default function UnitForm({ mode, unit = null, categories = [] }) {
                         onChange={(event) => setData('symbol', event.target.value)}
                     />
                 </FormField>
+            </section>
+
+            <section className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                {editing && unit?.decimals_locked ? (
+                    <div>
+                        <p className="text-sm font-medium text-gray-700">{t('Decimals')}</p>
+                        <p className="mt-1 text-gray-900" dir="ltr">{unit.decimals}</p>
+                        <p className="mt-1 text-sm text-gray-500">
+                            {t('The number of decimals cannot be changed because items already use this unit.')}
+                        </p>
+                    </div>
+                ) : (
+                    <FormField id="decimals" label={t('Decimals')} error={errors.decimals} hint={t('How many digits quantities in this unit keep after the decimal point.')}>
+                        <TextInput
+                            id="decimals"
+                            inputMode="numeric"
+                            className="block w-full"
+                            dir="ltr"
+                            value={data.decimals}
+                            onChange={(event) => setData('decimals', event.target.value)}
+                        />
+                    </FormField>
+                )}
             </section>
 
             <section className="space-y-4">

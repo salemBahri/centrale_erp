@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Core;
 
+use App\Models\Core\UnitOfMeasure;
+use App\Support\Units\UnitUsage;
 use Illuminate\Validation\Validator;
 
 /** The rules and messages adding and editing a unit have in common. */
@@ -14,6 +16,7 @@ trait UnitFields
     {
         return [
             'symbol' => ['required', 'string', 'max:16', 'regex:/^\S+$/u'],
+            'decimals' => ['nullable', 'integer', 'between:0,6'],
             'names' => ['required', 'array'],
             'names.ar' => ['nullable', 'string', 'max:100'],
             'names.fr' => ['nullable', 'string', 'max:100'],
@@ -28,6 +31,8 @@ trait UnitFields
             'symbol.required' => __('Enter a symbol of up to 16 characters, without spaces.'),
             'symbol.max' => __('Enter a symbol of up to 16 characters, without spaces.'),
             'symbol.regex' => __('Enter a symbol of up to 16 characters, without spaces.'),
+            'decimals.integer' => __('Enter a whole number from 0 to 6.'),
+            'decimals.between' => __('Enter a whole number from 0 to 6.'),
             'names.required' => __('Enter a name in at least one language.'),
             'names.*.max' => __('A name can have at most 100 characters.'),
             'factor_to_base.regex' => __('Enter a positive number with up to 8 decimals.'),
@@ -39,6 +44,21 @@ trait UnitFields
     protected function factorRules(): array
     {
         return ['regex:' . self::FACTOR, 'not_regex:/^0+(\.0+)?$/'];
+    }
+
+    /** Once items use a unit, its number of decimals is fixed. */
+    protected function keepDecimalsWhenUsed(Validator $validator): void
+    {
+        $unit = $this->route('unit');
+        $given = $this->input('decimals');
+
+        if (!$unit instanceof UnitOfMeasure || $given === null || $given === '' || $validator->errors()->has('decimals')) {
+            return;
+        }
+
+        if ((int) $given !== (int) $unit->decimals && app(UnitUsage::class)->total($unit) > 0) {
+            $validator->errors()->add('decimals', __('The number of decimals cannot be changed because items already use this unit.'));
+        }
     }
 
     protected function requireOneName(Validator $validator): void

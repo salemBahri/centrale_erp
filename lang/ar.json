@@ -186,5 +186,9 @@
     "Enter a valid email address.": "أدخل عنوان بريد إلكتروني صالحاً.",
     "Use a two-letter country code, such as TN.": "استعمل رمز بلد من حرفين، مثل TN.",
     "Use 3 to 30 letters, digits, slash, dot or dash.": "استعمل من 3 إلى 30 حرفاً أو رقماً أو شرطة مائلة أو نقطة أو شرطة.",
-    "This text is too long.": "هذا النص طويل جداً."
+    "This text is too long.": "هذا النص طويل جداً.",
+    "Decimals": "المنازل العشرية",
+    "Enter a whole number from 0 to 6.": "أدخل عدداً صحيحاً من 0 إلى 6.",
+    "How many digits quantities in this unit keep after the decimal point.": "كم رقماً بعد الفاصلة تحتفظ به الكميات بهذه الوحدة.",
+    "The number of decimals cannot be changed because items already use this unit.": "لا يمكن تغيير المنازل العشرية لأن أصنافاً تستخدم هذه الوحدة."
 }

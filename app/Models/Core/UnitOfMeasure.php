@@ -19,6 +19,7 @@ class UnitOfMeasure extends Model
         'factor_to_base',
         'base_category',
         'symbol',
+        'decimals',
         'names',
         'is_active',
     ];
@@ -28,6 +29,7 @@ class UnitOfMeasure extends Model
     {
         return [
             'factor_to_base' => 'decimal:8',
+            'decimals' => 'integer',
             'names' => 'array',
             'is_active' => 'boolean',
         ];
