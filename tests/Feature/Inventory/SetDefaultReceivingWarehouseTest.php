@@ -9,6 +9,7 @@ use App\Models\AuditLog;
 use App\Models\Inventory\Warehouse;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Access\RoleMatrix;
 use App\Support\Inventory\DefaultReceivingWarehouse;
 use Database\Seeders\SettingsSeeder;
 use Database\Seeders\WarehousesSeeder;
@@ -26,8 +27,7 @@ class SetDefaultReceivingWarehouseTest extends TestCase
     {
         parent::setUp();
 
-        config(['rabt.admin.email' => 'admin@rabt.test']);
-        $this->admin = User::factory()->create(['email' => 'admin@rabt.test']);
+        $this->admin = $this->userWithRole(RoleMatrix::ADMINISTRATION);
         $this->seed(SettingsSeeder::class);
         $this->seed(WarehousesSeeder::class);
     }

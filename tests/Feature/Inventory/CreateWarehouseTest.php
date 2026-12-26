@@ -9,6 +9,7 @@ use App\Domain\Shared\Permission;
 use App\Models\AuditLog;
 use App\Models\Inventory\Warehouse;
 use App\Models\User;
+use App\Support\Access\RoleMatrix;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
@@ -24,8 +25,7 @@ class CreateWarehouseTest extends TestCase
     {
         parent::setUp();
 
-        config(['rabt.admin.email' => 'admin@rabt.test']);
-        $this->admin = User::factory()->create(['email' => 'admin@rabt.test']);
+        $this->admin = $this->userWithRole(RoleMatrix::ADMINISTRATION);
     }
 
     private function create(string $code = 'depo1', string $name = ' Dépôt matières ', WarehouseKind $kind = WarehouseKind::Company, ?User $actor = null): Warehouse

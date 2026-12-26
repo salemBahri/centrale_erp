@@ -11,6 +11,7 @@ use App\Models\Core\Contact;
 use App\Models\Core\Customer;
 use App\Models\Core\Supplier;
 use App\Models\User;
+use App\Support\Access\RoleMatrix;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -25,8 +26,7 @@ class ContactsTest extends TestCase
     {
         parent::setUp();
 
-        config(['rabt.admin.email' => 'admin@rabt.test']);
-        $this->admin = User::factory()->create(['email' => 'admin@rabt.test']);
+        $this->admin = $this->userWithRole(RoleMatrix::ADMINISTRATION);
     }
 
     private function add($party, ContactDetails $details, ?User $actor = null): Contact

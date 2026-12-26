@@ -12,6 +12,7 @@ use App\Models\AuditLog;
 use App\Models\Core\Customer;
 use App\Models\Core\Supplier;
 use App\Models\User;
+use App\Support\Access\RoleMatrix;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,8 +29,7 @@ class UpdatePartyTest extends TestCase
     {
         parent::setUp();
 
-        config(['rabt.admin.email' => 'admin@rabt.test']);
-        $this->admin = User::factory()->create(['email' => 'admin@rabt.test']);
+        $this->admin = $this->userWithRole(RoleMatrix::ADMINISTRATION);
         $this->seed(SettingsSeeder::class);
 
         $this->customer = app(CreateParty::class)->handle($this->admin, PartyType::Customer, new PartyDetails(

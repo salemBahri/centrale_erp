@@ -7,6 +7,7 @@ use App\Actions\Core\UnitDetails;
 use App\Models\Core\UnitOfMeasure;
 use App\Models\Inventory\Item;
 use App\Models\User;
+use App\Support\Access\RoleMatrix;
 use Database\Seeders\UnitsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -24,9 +25,8 @@ class UnitScreenTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
-        config(['rabt.admin.email' => 'admin@rabt.test']);
-        $this->admin = User::factory()->create(['email' => 'admin@rabt.test']);
-        $this->member = User::factory()->create();
+        $this->admin = $this->userWithRole(RoleMatrix::ADMINISTRATION);
+        $this->member = $this->userWithRole(RoleMatrix::WORKSHOP_SUPERVISOR);
         $this->seed(UnitsSeeder::class);
     }
 

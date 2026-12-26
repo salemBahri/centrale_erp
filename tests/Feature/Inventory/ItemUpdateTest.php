@@ -8,6 +8,7 @@ use App\Domain\Inventory\Items\ItemType;
 use App\Domain\Shared\Permission;
 use App\Models\Inventory\Item;
 use App\Models\User;
+use App\Support\Access\RoleMatrix;
 use Database\Seeders\SettingsSeeder;
 use Database\Seeders\UnitsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,8 +28,7 @@ class ItemUpdateTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
-        config(['rabt.admin.email' => 'admin@rabt.test']);
-        $this->admin = User::factory()->create(['email' => 'admin@rabt.test']);
+        $this->admin = $this->userWithRole(RoleMatrix::ADMINISTRATION);
         $this->seed(SettingsSeeder::class);
         $this->seed(UnitsSeeder::class);
 
@@ -84,7 +84,7 @@ class ItemUpdateTest extends TestCase
 
     public function test_the_edit_page_leaves_the_cost_out_for_those_who_may_not_see_it(): void
     {
-        Gate::define(Permission::COSTS_VIEW, fn () => false);
+        $this->admin = $this->withoutPermission($this->admin, Permission::COSTS_VIEW);
 
         $this->actingAs($this->admin)->get(route('inventory.items.edit', $this->item))
             ->assertInertia(fn (Assert $page) => $page->where('canViewCosts', false)->missing('item.standard_cost'));
@@ -134,7 +134,7 @@ class ItemUpdateTest extends TestCase
 
     public function test_the_standard_cost_stays_as_it_is_for_those_who_may_not_see_costs(): void
     {
-        Gate::define(Permission::COSTS_VIEW, fn () => false);
+        $this->admin = $this->withoutPermission($this->admin, Permission::COSTS_VIEW);
 
         $this->update(['standard_cost' => '999', 'sale_price' => '50'])->assertRedirect();
 

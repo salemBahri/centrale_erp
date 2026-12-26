@@ -9,6 +9,7 @@ use App\Domain\Inventory\Warehouses\WarehouseKind;
 use App\Models\AuditLog;
 use App\Models\Inventory\Warehouse;
 use App\Models\User;
+use App\Support\Access\RoleMatrix;
 use Database\Seeders\SettingsSeeder;
 use Database\Seeders\WarehousesSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -26,8 +27,7 @@ class UpdateWarehouseTest extends TestCase
     {
         parent::setUp();
 
-        config(['rabt.admin.email' => 'admin@rabt.test']);
-        $this->admin = User::factory()->create(['email' => 'admin@rabt.test']);
+        $this->admin = $this->userWithRole(RoleMatrix::ADMINISTRATION);
         $this->seed(SettingsSeeder::class);
         $this->seed(WarehousesSeeder::class);
 

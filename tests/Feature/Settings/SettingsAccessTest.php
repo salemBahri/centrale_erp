@@ -4,6 +4,7 @@ namespace Tests\Feature\Settings;
 
 use App\Domain\Shared\Permission;
 use App\Models\User;
+use App\Support\Access\RoleMatrix;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
@@ -14,10 +15,9 @@ class SettingsAccessTest extends TestCase
 
     public function test_only_the_seeded_administrator_may_manage_settings(): void
     {
-        config(['rabt.admin.email' => 'admin@rabt.test']);
 
-        $admin = User::factory()->create(['email' => 'Admin@Rabt.test']);
-        $other = User::factory()->create();
+        $admin = $this->userWithRole(RoleMatrix::ADMINISTRATION);
+        $other = $this->userWithRole(RoleMatrix::WORKSHOP_SUPERVISOR);
 
         $this->assertTrue(Gate::forUser($admin)->allows(Permission::SETTINGS_MANAGE));
         $this->assertFalse(Gate::forUser($other)->allows(Permission::SETTINGS_MANAGE));

@@ -5,67 +5,64 @@ namespace Tests\Feature\Access;
 use App\Domain\Shared\Permission;
 use App\Models\User;
 use App\Support\Access\EffectivePermissions;
+use App\Support\Access\RoleMatrix;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Gate;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class EffectivePermissionsTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        config(['rabt.admin.email' => 'admin@rabt.test']);
-    }
-
     public function test_nobody_signed_in_holds_nothing(): void
     {
         $this->assertSame([], EffectivePermissions::for(null));
     }
 
-    public function test_an_ordinary_user_may_only_look_at_items_units_and_warehouses(): void
+    public function test_a_user_without_a_role_holds_nothing(): void
     {
-        $this->assertEqualsCanonicalizing(
-            [Permission::ITEMS_VIEW, Permission::UNITS_VIEW, Permission::WAREHOUSES_VIEW],
-            EffectivePermissions::for(User::factory()->create()),
-        );
+        $this->assertSame([], EffectivePermissions::for(User::factory()->create()));
     }
 
-    public function test_the_administrator_holds_every_permission_that_has_a_gate(): void
+    public function test_each_role_gives_exactly_the_permissions_of_the_matrix(): void
     {
-        $admin = User::factory()->create(['email' => 'admin@rabt.test']);
-
-        $this->assertEqualsCanonicalizing([
-            Permission::SETTINGS_MANAGE,
-            Permission::ITEMS_VIEW,
-            Permission::ITEMS_MANAGE,
-            Permission::WAREHOUSES_MANAGE,
-            Permission::CUSTOMERS_MANAGE,
-            Permission::SUPPLIERS_MANAGE,
-            Permission::COSTS_VIEW,
-            Permission::UNITS_VIEW,
-            Permission::UNITS_MANAGE,
-            Permission::WAREHOUSES_VIEW,
-            Permission::CUSTOMERS_VIEW,
-            Permission::SUPPLIERS_VIEW,
-        ], EffectivePermissions::for($admin));
+        foreach (RoleMatrix::all() as $role => $permissions) {
+            $this->assertEqualsCanonicalizing(
+                $permissions,
+                EffectivePermissions::for($this->userWithRole($role)),
+                $role,
+            );
+        }
     }
 
-    public function test_it_follows_the_gates(): void
+    public function test_a_user_with_several_roles_holds_what_they_give_together_once(): void
     {
-        $admin = User::factory()->create(['email' => 'admin@rabt.test']);
+        $user = $this->userWithRole(RoleMatrix::SALES);
+        $user->assignRole(RoleMatrix::ACCOUNTING);
 
-        Gate::define(Permission::COSTS_VIEW, fn () => false);
+        $expected = array_unique(array_merge(
+            RoleMatrix::all()[RoleMatrix::SALES],
+            RoleMatrix::all()[RoleMatrix::ACCOUNTING],
+        ));
 
-        $this->assertNotContains(Permission::COSTS_VIEW, EffectivePermissions::for($admin));
-        $this->assertContains(Permission::ITEMS_MANAGE, EffectivePermissions::for($admin));
+        $this->assertEqualsCanonicalizing($expected, EffectivePermissions::for($user->fresh()));
+    }
+
+    public function test_a_permission_taken_from_a_role_leaves_the_list(): void
+    {
+        $admin = $this->userWithRole(RoleMatrix::ADMINISTRATION);
+
+        Role::findByName(RoleMatrix::ADMINISTRATION, 'web')->revokePermissionTo(Permission::COSTS_VIEW);
+
+        $list = EffectivePermissions::for($admin->fresh());
+
+        $this->assertNotContains(Permission::COSTS_VIEW, $list);
+        $this->assertContains(Permission::ITEMS_MANAGE, $list);
     }
 
     public function test_the_list_holds_text_only_and_each_permission_once(): void
     {
-        $list = EffectivePermissions::for(User::factory()->create(['email' => 'admin@rabt.test']));
+        $list = EffectivePermissions::for($this->userWithRole(RoleMatrix::ADMINISTRATION));
 
         $this->assertSame($list, array_values(array_unique($list)));
 

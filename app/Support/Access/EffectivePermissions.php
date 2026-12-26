@@ -4,13 +4,11 @@ namespace App\Support\Access;
 
 use App\Domain\Shared\Permission;
 use App\Models\User;
-use Illuminate\Support\Facades\Gate;
 use ReflectionClass;
 
 /**
- * The permissions a user holds, as the list the domain rules and the
- * interface work with. For now it asks the gates; the permissions phase
- * replaces the source, not the callers.
+ * The permissions a user holds through its roles, as the list the domain rules
+ * and the interface work with. Only names that exist in Permission are listed.
  */
 final class EffectivePermissions
 {
@@ -21,15 +19,9 @@ final class EffectivePermissions
             return [];
         }
 
-        $gate = Gate::forUser($user);
-        $granted = [];
+        $held = $user->getAllPermissions()->pluck('name')->all();
+        $known = array_filter((new ReflectionClass(Permission::class))->getConstants(), 'is_string');
 
-        foreach ((new ReflectionClass(Permission::class))->getConstants() as $permission) {
-            if (is_string($permission) && $gate->allows($permission)) {
-                $granted[] = $permission;
-            }
-        }
-
-        return $granted;
+        return array_values(array_intersect($known, $held));
     }
 }

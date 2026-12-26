@@ -16,6 +16,7 @@ use App\Models\Core\UnitOfMeasure;
 use App\Models\Inventory\Item;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Access\RoleMatrix;
 use Database\Seeders\SettingsSeeder;
 use Database\Seeders\UnitsSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -34,8 +35,7 @@ class CreateItemTest extends TestCase
     {
         parent::setUp();
 
-        config(['rabt.admin.email' => 'admin@rabt.test']);
-        $this->admin = User::factory()->create(['email' => 'admin@rabt.test']);
+        $this->admin = $this->userWithRole(RoleMatrix::ADMINISTRATION);
         $this->seed(SettingsSeeder::class);
         $this->seed(UnitsSeeder::class);
     }

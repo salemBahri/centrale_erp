@@ -10,6 +10,7 @@ use App\Domain\Shared\Quantity\Unit;
 use App\Models\AuditLog;
 use App\Models\Core\UnitOfMeasure;
 use App\Models\User;
+use App\Support\Access\RoleMatrix;
 use App\Support\Units\DatabaseUnitCatalog;
 use Database\Seeders\UnitsSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -26,8 +27,7 @@ class CreateUnitTest extends TestCase
     {
         parent::setUp();
 
-        config(['rabt.admin.email' => 'admin@rabt.test']);
-        $this->admin = User::factory()->create(['email' => 'admin@rabt.test']);
+        $this->admin = $this->userWithRole(RoleMatrix::ADMINISTRATION);
         $this->seed(UnitsSeeder::class);
     }
 

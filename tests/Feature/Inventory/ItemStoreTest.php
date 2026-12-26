@@ -8,6 +8,7 @@ use App\Models\Core\UnitOfMeasure;
 use App\Models\Inventory\Item;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Access\RoleMatrix;
 use App\Support\Settings\DatabaseSettings;
 use Database\Seeders\SettingsSeeder;
 use Database\Seeders\UnitsSeeder;
@@ -28,8 +29,7 @@ class ItemStoreTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
-        config(['rabt.admin.email' => 'admin@rabt.test']);
-        $this->admin = User::factory()->create(['email' => 'admin@rabt.test']);
+        $this->admin = $this->userWithRole(RoleMatrix::ADMINISTRATION);
         $this->seed(SettingsSeeder::class);
         $this->seed(UnitsSeeder::class);
     }
@@ -130,7 +130,7 @@ class ItemStoreTest extends TestCase
 
     public function test_the_standard_cost_is_ignored_for_those_who_may_not_see_costs(): void
     {
-        Gate::define(Permission::COSTS_VIEW, fn () => false);
+        $this->admin = $this->withoutPermission($this->admin, Permission::COSTS_VIEW);
 
         $this->store(['standard_cost' => '99'])->assertRedirect();
 

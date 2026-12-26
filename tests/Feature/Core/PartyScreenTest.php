@@ -10,6 +10,7 @@ use App\Models\Core\Party;
 use App\Models\Core\Supplier;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Access\RoleMatrix;
 use App\Support\Settings\DatabaseSettings;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -29,9 +30,8 @@ class PartyScreenTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
-        config(['rabt.admin.email' => 'admin@rabt.test']);
-        $this->admin = User::factory()->create(['email' => 'admin@rabt.test']);
-        $this->member = User::factory()->create();
+        $this->admin = $this->userWithRole(RoleMatrix::ADMINISTRATION);
+        $this->member = $this->userWithRole(RoleMatrix::WORKSHOP_SUPERVISOR);
         $this->seed(SettingsSeeder::class);
     }
 
