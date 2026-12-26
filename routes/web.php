@@ -20,4 +20,5 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__.'/inventory.php';
 require __DIR__.'/partners.php';
+require __DIR__.'/workshop.php';
 require __DIR__.'/auth.php';

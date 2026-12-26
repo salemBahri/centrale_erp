@@ -25,7 +25,7 @@ final class RoleMatrix
     public const ACCOUNTING = 'accounting';
 
     /** Reference data every staff role may look at. */
-    private const REFERENCE_DATA = [P::ITEMS_VIEW, P::UNITS_VIEW, P::WAREHOUSES_VIEW];
+    private const REFERENCE_DATA = [P::ITEMS_VIEW, P::UNITS_VIEW, P::WAREHOUSES_VIEW, P::WORKSHOP_VIEW];
 
     /** @return array<string, list<string>> role => permissions */
     public static function all(): array
@@ -41,6 +41,7 @@ final class RoleMatrix
                 P::ADVANCE_PLANNING_OVERRIDE,
                 P::BOM_APPROVE,
                 P::SETTINGS_MANAGE,
+                P::WORKSHOP_MANAGE,
                 P::USERS_MANAGE,
                 P::ITEMS_MANAGE,
                 P::UNITS_MANAGE,
@@ -80,6 +81,7 @@ final class RoleMatrix
                 ...self::REFERENCE_DATA,
                 P::ADVANCE_PLANNING_OVERRIDE,
                 P::BOM_APPROVE,
+                P::WORKSHOP_MANAGE,
                 P::OF_PLAN,
                 P::OF_CLOSE,
                 P::OF_CANCEL,

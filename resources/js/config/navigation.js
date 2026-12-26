@@ -65,4 +65,24 @@ export const navigation = [
             },
         ],
     },
+    {
+        key: 'workshop',
+        label: 'Workshop',
+        items: [
+            {
+                key: 'departments',
+                label: 'Departments',
+                route: 'workshop.departments.index',
+                match: 'workshop.departments.*',
+                permission: 'workshop.view',
+            },
+            {
+                key: 'work-centers',
+                label: 'Work centers',
+                route: 'workshop.work-centers.index',
+                match: 'workshop.work-centers.*',
+                permission: 'workshop.view',
+            },
+        ],
+    },
 ];

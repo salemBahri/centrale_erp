@@ -28,6 +28,8 @@ final class Permission
     public const ITEMS_MANAGE = 'items.manage';
     public const WAREHOUSES_VIEW = 'warehouses.view';
     public const WAREHOUSES_MANAGE = 'warehouses.manage';
+    public const WORKSHOP_VIEW = 'workshop.view';
+    public const WORKSHOP_MANAGE = 'workshop.manage';
     public const CUSTOMERS_VIEW = 'customers.view';
     public const CUSTOMERS_MANAGE = 'customers.manage';
     public const SUPPLIERS_VIEW = 'suppliers.view';

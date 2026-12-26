@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Http\Requests\Core;
+
+use App\Domain\Shared\Permission;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
+
+class StoreDepartmentRequest extends FormRequest
+{
+    use NamedRecordFields;
+
+    public function authorize(): bool
+    {
+        return Gate::allows(Permission::WORKSHOP_MANAGE);
+    }
+
+    /** @return array<string, mixed> */
+    public function rules(): array
+    {
+        return array_merge([
+            'code' => ['required', 'string', 'regex:/^[A-Za-z0-9]{2,10}$/', Rule::unique('departments', 'code')],
+        ], $this->nameRules());
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return array_merge($this->nameMessages(), [
+            'code.required' => __('Use 2 to 10 letters or digits.'),
+            'code.regex' => __('Use 2 to 10 letters or digits.'),
+            'code.unique' => __('This code is already used.'),
+        ]);
+    }
+
+    /** @return list<callable> */
+    public function after(): array
+    {
+        return [fn (Validator $validator) => $this->requireOneName($validator)];
+    }
+}
