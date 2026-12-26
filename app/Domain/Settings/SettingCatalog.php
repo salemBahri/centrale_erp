@@ -108,6 +108,18 @@ final class SettingCatalog
             );
         }
 
+        $definitions[] = new SettingDefinition(
+            SettingKey::EMPLOYEE_CODE_PREFIX,
+            'core',
+            SettingType::Text,
+            'EMP',
+            [],
+            null,
+            null,
+            PartyCodeFormat::PREFIX_PATTERN,
+            true,
+        );
+
         return $definitions;
     }
 

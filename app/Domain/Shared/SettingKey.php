@@ -14,6 +14,7 @@ final class SettingKey
     public const PARTY_CODE_WIDTH = 'party_code_width';
     public const CUSTOMER_CODE_PREFIX = 'customer_code_prefix';
     public const SUPPLIER_CODE_PREFIX = 'supplier_code_prefix';
+    public const EMPLOYEE_CODE_PREFIX = 'employee_code_prefix';
 
     private function __construct() {}
 }

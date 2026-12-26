@@ -83,6 +83,20 @@ export const navigation = [
                 match: 'workshop.work-centers.*',
                 permission: 'workshop.view',
             },
+            {
+                key: 'operations',
+                label: 'Operations',
+                route: 'workshop.operations.index',
+                match: 'workshop.operations.*',
+                permission: 'workshop.view',
+            },
+            {
+                key: 'employees',
+                label: 'Employees',
+                route: 'workshop.employees.index',
+                match: 'workshop.employees.*',
+                permission: 'employees.view',
+            },
         ],
     },
 ];
