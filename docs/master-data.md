@@ -55,3 +55,12 @@
 - Contacts are the people to talk to at a customer or a supplier (name, role, phone, email). They are switched off when the person leaves, never deleted.
 - Customers, suppliers and their contacts are deactivated, never deleted. Deactivating one that has open documents will be refused once those exist.
 - Creating and changing customers needs `customers.manage`; suppliers need `suppliers.manage` (the administrator only, until roles exist).
+
+## Item screens (batch 2.5)
+
+- Pages: `/inventory/items` (list), `/inventory/items/create`, `/inventory/items/{item}/edit`. Controllers stay thin: a Form Request, then the Action, then an Inertia response or a redirect.
+- Who can do what, until roles exist: any signed-in user may look at items (`items.view`); creating and changing needs `items.manage`; the standard cost needs `costs.view` (the administrator only). The cost is removed from the response itself, not only hidden: the controller leaves the field out, and a person who may not see costs can neither read nor change the standard cost (it stays as it is when they save).
+- The list shows 25 items a page, ordered by code; it searches the code and the names in the three languages without regard to capitals, filters by type, and hides inactive items unless asked.
+- Creating chooses the type and the unit. Editing shows the code, the type and the unit but does not accept them: they are not read from the form. An item is switched off from its edit page (the "Active" box).
+- A refusal by a business rule is shown at the top of the form, in the person's language, from `lang/<locale>/errors.php` (by code, then reason). Validation messages come from the Form Requests and `lang/<locale>.json`.
+- The same checks guard translations: every `t('...')` phrase of the interface must exist in `lang/fr.json` and `lang/ar.json`; `errors.php` must define the same messages in the three languages.

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Access\EffectivePermissions;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -39,8 +40,8 @@ class HandleInertiaRequests extends Middleware
             ],
             'auth' => [
                 'user' => $request->user()?->only(['id', 'name', 'email', 'locale']),
-                // Filled by the permissions phase; the frontend only uses it for usability.
-                'permissions' => [],
+                // Only for usability in the interface: the server checks every action itself.
+                'permissions' => EffectivePermissions::for($request->user()),
             ],
             'locale' => $locale,
             'direction' => $locales[$locale]['dir'] ?? 'ltr',
