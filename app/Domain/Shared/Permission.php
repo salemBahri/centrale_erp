@@ -22,6 +22,7 @@ final class Permission
 
     public const SETTINGS_MANAGE = 'settings.manage';
     public const ITEMS_MANAGE = 'items.manage';
+    public const WAREHOUSES_MANAGE = 'warehouses.manage';
     public const COSTS_VIEW = 'costs.view';
     public const STOCK_CORRECT = 'stock.correct';
     public const OVERRIDES_CONSUMPTION = 'overrides.consumption';

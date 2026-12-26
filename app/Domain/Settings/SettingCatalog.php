@@ -7,6 +7,7 @@ namespace App\Domain\Settings;
 use App\Domain\Inventory\Enums\OverconsumptionPolicy;
 use App\Domain\Inventory\Items\ItemCodeFormat;
 use App\Domain\Inventory\Items\ItemType;
+use App\Domain\Inventory\Warehouses\WarehouseCode;
 use App\Domain\Sales\Enums\AdvancePlanningPolicy;
 use App\Domain\Shared\SettingKey;
 
@@ -54,6 +55,17 @@ final class SettingCatalog
                 [],
                 (string) ItemCodeFormat::MIN_WIDTH,
                 (string) ItemCodeFormat::MAX_WIDTH,
+            ),
+            new SettingDefinition(
+                SettingKey::DEFAULT_RECEIVING_WAREHOUSE,
+                'inventory',
+                SettingType::Text,
+                'MAIN',
+                [],
+                null,
+                null,
+                WarehouseCode::PATTERN,
+                true,
             ),
         ];
 

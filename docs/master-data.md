@@ -34,3 +34,14 @@
 - The code, the type and the unit are fixed after creation. Changing a unit once there is stock needs a conversion and comes later with stock movements.
 - Items are deactivated, never deleted. Deactivating an item that has stock or open documents will be refused once those exist.
 - Creating and changing items needs the `items.manage` permission (the administrator only, until roles exist).
+
+## Warehouses (batch 2.3)
+
+- The warehouse is the unit stock is tracked in. There are no locations (shelves, zones) inside a warehouse for now; they can be added later without breaking what exists.
+- Fields: a code (2 to 10 capital letters or digits, fixed), a name (one language, up to 150 characters), a kind (fixed), an active flag.
+- Three kinds. **Company** holds the company's own stock and is the only kind stock is reserved from. **Customer goods** holds what belongs to a customer (their fabric) and never mixes with company stock. **Quarantine** holds company goods kept back after a failed incoming check, until a decision is made; it cannot be reserved from.
+- `WarehouseRules` states what each kind receives: customer goods only into a customer-goods warehouse, company goods only into company or quarantine warehouses.
+- The default receiving warehouse is the setting `default_receiving_warehouse` (a warehouse code, `MAIN` at first). It must exist, be in use and be a company warehouse; the error says which of these failed. The default cannot be deactivated: choose another one first.
+- The seeder creates `MAIN` (Dépôt principal) when missing and never touches an existing warehouse.
+- Warehouses are deactivated, never deleted. Deactivating one that holds stock will be refused once stock exists.
+- Creating and changing warehouses needs the `warehouses.manage` permission (the administrator only, until roles exist).
