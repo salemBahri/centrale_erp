@@ -73,3 +73,10 @@
 - Editing: names, symbol and the active flag. The code and the category never change. The factor can be corrected only while no item uses the unit; the factor of a base unit is always 1. A base unit cannot be switched off. The reason is shown on the form in the person's language.
 - "In use" is counted in one place, `UnitUsage`; each context that starts to refer to units (stock, purchase lines) adds its count there.
 - Changing a unit refreshes the cached unit catalog, so conversions follow at once.
+
+## Warehouse screens (batch 2.7)
+
+- Pages: `/inventory/warehouses` (list), `/inventory/warehouses/create`, `/inventory/warehouses/{warehouse}/edit`. Any signed-in user may look at warehouses (`warehouses.view`); adding and changing needs `warehouses.manage` (the administrator only, until roles exist).
+- The list searches the code and the name, filters by kind, hides inactive warehouses unless asked, and marks the default receiving warehouse. It is not paged.
+- Adding chooses the code (2 to 10 letters or digits, stored in capitals) and the kind (company stock, customer goods, quarantine) with a line explaining the kind chosen. Editing shows both but fixes them; the name and the active flag can change.
+- The default receiving warehouse is chosen from the edit page ("Make default", after a confirmation). Only a warehouse that is in use and holds the company's own stock can be the default. The choice is made through the settings, so it is recorded with who made it and the old and new value. The default cannot be switched off: choose another one first.

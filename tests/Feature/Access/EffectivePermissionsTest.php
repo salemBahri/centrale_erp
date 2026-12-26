@@ -25,10 +25,10 @@ class EffectivePermissionsTest extends TestCase
         $this->assertSame([], EffectivePermissions::for(null));
     }
 
-    public function test_an_ordinary_user_may_only_look_at_items_and_units(): void
+    public function test_an_ordinary_user_may_only_look_at_items_units_and_warehouses(): void
     {
         $this->assertEqualsCanonicalizing(
-            [Permission::ITEMS_VIEW, Permission::UNITS_VIEW],
+            [Permission::ITEMS_VIEW, Permission::UNITS_VIEW, Permission::WAREHOUSES_VIEW],
             EffectivePermissions::for(User::factory()->create()),
         );
     }
@@ -47,6 +47,7 @@ class EffectivePermissionsTest extends TestCase
             Permission::COSTS_VIEW,
             Permission::UNITS_VIEW,
             Permission::UNITS_MANAGE,
+            Permission::WAREHOUSES_VIEW,
         ], EffectivePermissions::for($admin));
     }
 

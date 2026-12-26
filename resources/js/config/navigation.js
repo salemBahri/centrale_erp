@@ -36,6 +36,13 @@ export const navigation = [
                 match: 'inventory.units.*',
                 permission: 'units.view',
             },
+            {
+                key: 'warehouses',
+                label: 'Warehouses',
+                route: 'inventory.warehouses.index',
+                match: 'inventory.warehouses.*',
+                permission: 'warehouses.view',
+            },
         ],
     },
 ];

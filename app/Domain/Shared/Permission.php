@@ -25,6 +25,7 @@ final class Permission
     public const UNITS_MANAGE = 'units.manage';
     public const ITEMS_VIEW = 'items.view';
     public const ITEMS_MANAGE = 'items.manage';
+    public const WAREHOUSES_VIEW = 'warehouses.view';
     public const WAREHOUSES_MANAGE = 'warehouses.manage';
     public const CUSTOMERS_MANAGE = 'customers.manage';
     public const SUPPLIERS_MANAGE = 'suppliers.manage';

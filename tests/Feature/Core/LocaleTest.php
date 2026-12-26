@@ -102,7 +102,7 @@ class LocaleTest extends TestCase
                 ->has('auth.user.email')
                 ->missing('auth.user.password')
                 ->missing('auth.user.remember_token')
-                ->where('auth.permissions', ['items.view', 'units.view'])
+                ->where('auth.permissions', ['items.view', 'units.view', 'warehouses.view'])
                 ->has('locales', 3)
                 ->has('locales.0', fn (Assert $l) => $l->where('code', 'ar')->where('name', 'العربية')->where('dir', 'rtl'))
                 ->where('displayTimezone', 'Africa/Tunis')

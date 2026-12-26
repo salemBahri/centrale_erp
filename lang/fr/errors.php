@@ -21,4 +21,14 @@ return [
         'no_base' => "Cette catégorie n'a pas d'unité de base.",
     ],
     'UNIT_IN_USE' => 'Le facteur ne peut plus être modifié car :items article(s) utilisent déjà cette unité.',
+    'INVALID_WAREHOUSE' => [
+        'bad_code' => 'Utilisez de 2 à 10 lettres ou chiffres.',
+        'duplicate_code' => 'Ce code est déjà utilisé.',
+        'no_name' => 'Saisissez un nom de 150 caractères au maximum.',
+        'name_too_long' => 'Saisissez un nom de 150 caractères au maximum.',
+        'default_missing' => "L'entrepôt de réception par défaut n'existe pas. Choisissez-en un autre.",
+        'default_inactive' => "Un entrepôt qui n'est plus utilisé ne peut pas être l'entrepôt de réception par défaut.",
+        'default_wrong_kind' => "Seul un entrepôt qui contient le stock propre de la société peut être l'entrepôt de réception par défaut.",
+        'is_default' => "C'est l'entrepôt de réception par défaut : choisissez-en un autre avant de le désactiver.",
+    ],
 ];
